@@ -1,5 +1,11 @@
 package com.reservas.backend.service;
 
+import com.reservas.backend.entity.TipoRecurso;
+import jakarta.persistence.criteria.Predicate;
+import java.util.ArrayList;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+
 import com.reservas.backend.dto.RecursoRequest;
 import com.reservas.backend.dto.RecursoResponse;
 import com.reservas.backend.entity.Recurso;
@@ -32,10 +38,20 @@ public class RecursoService {
         return toResponse(getRecurso(id));
     }
 
-    @Transactional(readOnly = true)
-    public List<RecursoResponse> findAll(boolean incluirInativos) {
-        List<Recurso> recursos = incluirInativos ? repository.findAll() : repository.findByAtivoTrue();
-        return recursos.stream().map(this::toResponse).toList();
+        @Transactional(readOnly = true)
+    public List<RecursoResponse> findAll(TipoRecurso tipo, boolean incluirInativos) {
+        // Builds "WHERE ..." from the filters that were given; null filters are left out
+        Specification<Recurso> filtro = (root, query, cb) -> {
+            List<Predicate> condicoes = new ArrayList<>();
+            if (tipo != null) {
+                condicoes.add(cb.equal(root.get("tipo"), tipo));
+            }
+            if (!incluirInativos) {
+                condicoes.add(cb.isTrue(root.get("ativo")));
+            }
+            return cb.and(condicoes.toArray(new Predicate[0]));
+        };
+        return repository.findAll(filtro, Sort.by("nome")).stream().map(this::toResponse).toList();
     }
 
     public RecursoResponse update(Long id, RecursoRequest request) {

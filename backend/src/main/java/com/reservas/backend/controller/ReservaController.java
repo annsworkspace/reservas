@@ -10,6 +10,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import com.reservas.backend.entity.StatusReserva;
+import java.time.LocalDate;
+import org.springframework.format.annotation.DateTimeFormat;
+
 @RestController
 @RequestMapping("/api/reservas")
 public class ReservaController {
@@ -32,9 +36,12 @@ public class ReservaController {
         return service.findById(id);
     }
 
-    @GetMapping
-    public List<ReservaResponse> list(@RequestParam(required = false) Long recursoId) {
-        return service.findAll(recursoId);
+        @GetMapping
+    public List<ReservaResponse> list(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate data,
+            @RequestParam(required = false) StatusReserva status,
+            @RequestParam(required = false) Long recursoId) {
+        return service.findAll(data, status, recursoId);
     }
 
     @PatchMapping("/{id}/cancelar")

@@ -2,15 +2,15 @@ package com.reservas.backend.repository;
 
 import com.reservas.backend.entity.Recurso;
 import jakarta.persistence.LockModeType;
-import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-public interface RecursoRepository extends JpaRepository<Recurso, Long> {
-    List<Recurso> findByAtivoTrue();
+// JpaSpecificationExecutor adds findAll(Specification, Sort): queries built from optional filters
+public interface RecursoRepository extends JpaRepository<Recurso, Long>, JpaSpecificationExecutor<Recurso> {
     boolean existsByNomeIgnoreCase(String nome);
     boolean existsByNomeIgnoreCaseAndIdNot(String nome, Long id);
 

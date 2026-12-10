@@ -1,5 +1,11 @@
 package com.reservas.backend.service;
 
+import jakarta.persistence.criteria.Predicate;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+
 import com.reservas.backend.dto.ReservaRequest;
 import com.reservas.backend.dto.ReservaResponse;
 import com.reservas.backend.entity.Recurso;
@@ -61,12 +67,26 @@ public class ReservaService {
         return toResponse(getReserva(id));
     }
 
+        // Every filter is optional: only the ones given become part of the WHERE
     @Transactional(readOnly = true)
-    public List<ReservaResponse> findAll(Long recursoId) {
-        List<Reserva> reservas = (recursoId == null)
-            ? reservaRepository.findAllByOrderByDataInicioAsc()
-            : reservaRepository.findByRecursoIdOrderByDataInicioAsc(recursoId);
-        return reservas.stream().map(this::toResponse).toList();
+    public List<ReservaResponse> findAll(LocalDate data, StatusReserva status, Long recursoId) {
+        Specification<Reserva> filtro = (root, query, cb) -> {
+            List<Predicate> condicoes = new ArrayList<>();
+            if (data != null) {
+                // Reservations that happen on that day: same overlap rule, against [00:00, next day 00:00)
+                condicoes.add(cb.lessThan(root.get("dataInicio"), data.plusDays(1).atStartOfDay()));
+                condicoes.add(cb.greaterThan(root.get("dataFim"), data.atStartOfDay()));
+            }
+            if (status != null) {
+                condicoes.add(cb.equal(root.get("status"), status));
+            }
+            if (recursoId != null) {
+                condicoes.add(cb.equal(root.get("recurso").get("id"), recursoId));
+            }
+            return cb.and(condicoes.toArray(new Predicate[0]));
+        };
+        return reservaRepository.findAll(filtro, Sort.by("dataInicio")).stream()
+            .map(this::toResponse).toList();
     }
 
     public ReservaResponse cancelar(Long id) {

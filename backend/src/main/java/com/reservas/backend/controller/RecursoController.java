@@ -9,6 +9,7 @@ import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import com.reservas.backend.entity.TipoRecurso;
 
 @RestController
 @RequestMapping("/api/recursos")
@@ -33,8 +34,9 @@ public class RecursoController {
     }
 
     @GetMapping
-    public List<RecursoResponse> list(@RequestParam(defaultValue = "false") boolean incluirInativos) {
-        return service.findAll(incluirInativos);
+    public List<RecursoResponse> list(@RequestParam(required = false) TipoRecurso tipo,
+        @RequestParam(defaultValue = "false") boolean incluirInativos) {
+        return service.findAll(tipo, incluirInativos);
     }
 
     @PutMapping("/{id}")
