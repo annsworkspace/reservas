@@ -42,4 +42,11 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest()
             .body(Map.of("error", "Invalid value for '" + exception.getName() + "'"));
     }
+
+        // 409: breaks a business rule (duplicate name, overlapping reservation)
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<Map<String, String>> conflict(ConflictException exception) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+            .body(Map.of("error", exception.getMessage()));
+    }
 }
