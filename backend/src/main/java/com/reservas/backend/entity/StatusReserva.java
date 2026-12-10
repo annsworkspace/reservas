@@ -1,6 +1,6 @@
 package com.reservas.backend.entity;
 
 public enum StatusReserva {
-    ATIVA,
+    CONFIRMADA,
     CANCELADA
 }

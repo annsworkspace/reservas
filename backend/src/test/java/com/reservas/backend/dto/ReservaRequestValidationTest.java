@@ -8,6 +8,7 @@ import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import java.time.LocalDateTime;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -27,43 +28,57 @@ class ReservaRequestValidationTest {
     // Returns the names of the fields that failed validation
     private Set<String> camposComErro(ReservaRequest request) {
         Set<ConstraintViolation<ReservaRequest>> erros = validator.validate(request);
-        return erros.stream().map(e -> e.getPropertyPath().toString())
-            .collect(java.util.stream.Collectors.toSet());
+        return erros.stream().map(e -> e.getPropertyPath().toString()).collect(Collectors.toSet());
     }
 
     @Test
     void aceitaRequestValido() {
-        ReservaRequest request = new ReservaRequest(1L, "Ana", amanha.withHour(14), amanha.withHour(16));
+        ReservaRequest request = new ReservaRequest(1L, 1L, amanha.withHour(14), amanha.withHour(16), "Reunião");
 
         assertTrue(camposComErro(request).isEmpty());
     }
 
     @Test
-    void rejeitaFimAntesDoInicio() {
-        ReservaRequest request = new ReservaRequest(1L, "Ana", amanha.withHour(16), amanha.withHour(14));
+    void aceitaSemObservacao() {
+        ReservaRequest request = new ReservaRequest(1L, 1L, amanha.withHour(14), amanha.withHour(16), null);
+
+        assertTrue(camposComErro(request).isEmpty());
+    }
+
+    @Test
+    void rejeitaDataFimAntesDaDataInicio() {
+        ReservaRequest request = new ReservaRequest(1L, 1L, amanha.withHour(16), amanha.withHour(14), null);
 
         assertEquals(Set.of("periodoValido"), camposComErro(request));
     }
 
     @Test
-    void rejeitaFimIgualAoInicio() {
-        ReservaRequest request = new ReservaRequest(1L, "Ana", amanha.withHour(14), amanha.withHour(14));
+    void rejeitaDataFimIgualADataInicio() {
+        ReservaRequest request = new ReservaRequest(1L, 1L, amanha.withHour(14), amanha.withHour(14), null);
 
         assertEquals(Set.of("periodoValido"), camposComErro(request));
     }
 
     @Test
-    void rejeitaInicioNoPassado() {
+    void rejeitaDataInicioNoPassado() {
         LocalDateTime ontem = LocalDateTime.now().minusDays(1);
-        ReservaRequest request = new ReservaRequest(1L, "Ana", ontem, ontem.plusHours(1));
+        ReservaRequest request = new ReservaRequest(1L, 1L, ontem, ontem.plusHours(1), null);
 
-        assertEquals(Set.of("inicio"), camposComErro(request));
+        assertEquals(Set.of("dataInicio"), camposComErro(request));
+    }
+
+    @Test
+    void rejeitaObservacaoLongaDemais() {
+        ReservaRequest request = new ReservaRequest(
+            1L, 1L, amanha.withHour(14), amanha.withHour(16), "x".repeat(256));
+
+        assertEquals(Set.of("observacao"), camposComErro(request));
     }
 
     @Test
     void rejeitaCamposObrigatoriosVazios() {
-        ReservaRequest request = new ReservaRequest(null, " ", null, null);
+        ReservaRequest request = new ReservaRequest(null, null, null, null, null);
 
-        assertEquals(Set.of("recursoId", "responsavel", "inicio", "fim"), camposComErro(request));
+        assertEquals(Set.of("recursoId", "usuarioId", "dataInicio", "dataFim"), camposComErro(request));
     }
 }

@@ -23,7 +23,7 @@ public class RecursoService {
         if (repository.existsByNomeIgnoreCase(request.nome())) {
             throw new ConflictException("Já existe um recurso com o nome '" + request.nome() + "'");
         }
-        Recurso recurso = new Recurso(request.nome(), request.tipo(), request.descricao());
+        Recurso recurso = new Recurso(request.nome(), request.tipo(), request.capacidade());
         return toResponse(repository.save(recurso));
     }
 
@@ -45,7 +45,7 @@ public class RecursoService {
         }
         recurso.setNome(request.nome());
         recurso.setTipo(request.tipo());
-        recurso.setDescricao(request.descricao());
+        recurso.setCapacidade(request.capacidade());
         return toResponse(recurso);   // no save() needed: the transaction saves it
     }
 
@@ -61,6 +61,6 @@ public class RecursoService {
     }
 
     private RecursoResponse toResponse(Recurso r) {
-        return new RecursoResponse(r.getId(), r.getNome(), r.getTipo(), r.getDescricao(), r.isAtivo());
+        return new RecursoResponse(r.getId(), r.getNome(), r.getTipo(), r.getCapacidade(), r.isAtivo());
     }
 }

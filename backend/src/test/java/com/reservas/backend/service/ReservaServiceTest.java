@@ -11,8 +11,11 @@ import com.reservas.backend.dto.ReservaRequest;
 import com.reservas.backend.dto.ReservaResponse;
 import com.reservas.backend.entity.StatusReserva;
 import com.reservas.backend.entity.TipoRecurso;
+import com.reservas.backend.entity.Usuario;
+import com.reservas.backend.exception.BusinessRuleException;
 import com.reservas.backend.exception.ConflictException;
 import com.reservas.backend.exception.ResourceNotFoundException;
+import com.reservas.backend.repository.UsuarioRepository;
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,21 +33,27 @@ class ReservaServiceTest {
     @Autowired
     private RecursoService recursoService;
 
+    // Users have no API for creating them (they come from seed.sql), so tests save one directly
+    @Autowired
+    private UsuarioRepository usuarioRepository;
+
     private Long recursoId;
+    private Long usuarioId;
 
     // Tomorrow at midnight: always in the future, whatever time the tests run
     private final LocalDateTime amanha = LocalDateTime.now().plusDays(1)
         .withHour(0).withMinute(0).withSecond(0).withNano(0);
 
     @BeforeEach
-    void criarRecurso() {
-        recursoId = recursoService.create(new RecursoRequest("Sala Teste", TipoRecurso.SALA, null)).id();
+    void criarDados() {
+        recursoId = recursoService.create(new RecursoRequest("Sala Teste", TipoRecurso.SALA, 8)).id();
+        usuarioId = usuarioRepository.save(new Usuario("Ana Teste", "ana.teste@empresa.com", "TI")).getId();
     }
 
     // Helper: books recursoId tomorrow, from horaInicio to horaFim
     private ReservaResponse reservar(int horaInicio, int horaFim) {
         return reservaService.create(new ReservaRequest(
-            recursoId, "Ana", amanha.withHour(horaInicio), amanha.withHour(horaFim)));
+            recursoId, usuarioId, amanha.withHour(horaInicio), amanha.withHour(horaFim), "Reunião de teste"));
     }
 
     @Test
@@ -52,8 +61,12 @@ class ReservaServiceTest {
         ReservaResponse reserva = reservar(14, 16);
 
         assertNotNull(reserva.id());
-        assertEquals(StatusReserva.ATIVA, reserva.status());
+        assertEquals(StatusReserva.CONFIRMADA, reserva.status());
         assertEquals("Sala Teste", reserva.recursoNome());
+        assertEquals(TipoRecurso.SALA, reserva.recursoTipo());
+        assertEquals("Ana Teste", reserva.usuarioNome());
+        assertEquals("TI", reserva.usuarioDepartamento());
+        assertEquals("Reunião de teste", reserva.observacao());
     }
 
     @Test
@@ -81,8 +94,9 @@ class ReservaServiceTest {
     @Test
     void reservaCanceladaLiberaOHorario() {
         ReservaResponse reserva = reservar(14, 16);
-        reservaService.cancelar(reserva.id());
+        ReservaResponse cancelada = reservaService.cancelar(reserva.id());
 
+        assertEquals(StatusReserva.CANCELADA, cancelada.status());
         assertDoesNotThrow(() -> reservar(14, 16));
     }
 
@@ -95,16 +109,25 @@ class ReservaServiceTest {
     }
 
     @Test
-    void rejeitaRecursoInativo() {
+    void rejeitaRecursoInativoComErro400() {
         recursoService.desativar(recursoId);
 
-        assertThrows(ConflictException.class, () -> reservar(14, 16));
+        // The guide (4.1) says an inactive recurso is a 400, which BusinessRuleException maps to
+        assertThrows(BusinessRuleException.class, () -> reservar(14, 16));
     }
 
     @Test
     void rejeitaRecursoInexistente() {
         ReservaRequest request = new ReservaRequest(
-            999_999L, "Ana", amanha.withHour(14), amanha.withHour(16));
+            999_999L, usuarioId, amanha.withHour(14), amanha.withHour(16), null);
+
+        assertThrows(ResourceNotFoundException.class, () -> reservaService.create(request));
+    }
+
+    @Test
+    void rejeitaUsuarioInexistente() {
+        ReservaRequest request = new ReservaRequest(
+            recursoId, 999_999L, amanha.withHour(14), amanha.withHour(16), null);
 
         assertThrows(ResourceNotFoundException.class, () -> reservaService.create(request));
     }

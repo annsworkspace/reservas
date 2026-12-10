@@ -14,18 +14,18 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
     @Query("""
         select count(r) from Reserva r
         where r.recurso.id = :recursoId
-          and r.status = com.reservas.backend.entity.StatusReserva.ATIVA
-          and r.inicio < :fim
-          and r.fim > :inicio
+          and r.status = com.reservas.backend.entity.StatusReserva.CONFIRMADA
+          and r.dataInicio < :dataFim
+          and r.dataFim > :dataInicio
         """)
     long contarConflitos(@Param("recursoId") Long recursoId,
-                         @Param("inicio") LocalDateTime inicio,
-                         @Param("fim") LocalDateTime fim);
+                         @Param("dataInicio") LocalDateTime dataInicio,
+                         @Param("dataFim") LocalDateTime dataFim);
 
-    // @EntityGraph loads the recurso in the same query (avoids one extra query per row)
-    @EntityGraph(attributePaths = "recurso")
-    List<Reserva> findAllByOrderByInicioAsc();
+    // Loads recurso AND usuario in the same query (the guide's "listing with JOIN")
+    @EntityGraph(attributePaths = {"recurso", "usuario"})
+    List<Reserva> findAllByOrderByDataInicioAsc();
 
-    @EntityGraph(attributePaths = "recurso")
-    List<Reserva> findByRecursoIdOrderByInicioAsc(Long recursoId);
+    @EntityGraph(attributePaths = {"recurso", "usuario"})
+    List<Reserva> findByRecursoIdOrderByDataInicioAsc(Long recursoId);
 }

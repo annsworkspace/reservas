@@ -9,25 +9,25 @@ public class Recurso {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 100)
+    @Column(nullable = false, length = 100)
     private String nome;
 
     @Enumerated(EnumType.STRING)          // saves "SALA", not 0
-    @Column(nullable = false, length = 20)
+    @Column(nullable = false, length = 30)
     private TipoRecurso tipo;
 
-    @Column(length = 500)
-    private String descricao;
+    // How many people a room holds; usually empty for equipment
+    private Integer capacidade;
 
     @Column(nullable = false)
     private boolean ativo = true;
 
     protected Recurso() {}
 
-    public Recurso(String nome, TipoRecurso tipo, String descricao) {
+    public Recurso(String nome, TipoRecurso tipo, Integer capacidade) {
         this.nome = nome;
         this.tipo = tipo;
-        this.descricao = descricao;
+        this.capacidade = capacidade;
     }
 
     public Long getId() { return id; }
@@ -35,8 +35,8 @@ public class Recurso {
     public void setNome(String nome) { this.nome = nome; }
     public TipoRecurso getTipo() { return tipo; }
     public void setTipo(TipoRecurso tipo) { this.tipo = tipo; }
-    public String getDescricao() { return descricao; }
-    public void setDescricao(String descricao) { this.descricao = descricao; }
+    public Integer getCapacidade() { return capacidade; }
+    public void setCapacidade(Integer capacidade) { this.capacidade = capacidade; }
     public boolean isAtivo() { return ativo; }
     public void setAtivo(boolean ativo) { this.ativo = ativo; }
 }

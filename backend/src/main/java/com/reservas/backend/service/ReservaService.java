@@ -5,10 +5,13 @@ import com.reservas.backend.dto.ReservaResponse;
 import com.reservas.backend.entity.Recurso;
 import com.reservas.backend.entity.Reserva;
 import com.reservas.backend.entity.StatusReserva;
+import com.reservas.backend.entity.Usuario;
+import com.reservas.backend.exception.BusinessRuleException;
 import com.reservas.backend.exception.ConflictException;
 import com.reservas.backend.exception.ResourceNotFoundException;
 import com.reservas.backend.repository.RecursoRepository;
 import com.reservas.backend.repository.ReservaRepository;
+import com.reservas.backend.repository.UsuarioRepository;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,27 +21,38 @@ import org.springframework.transaction.annotation.Transactional;
 public class ReservaService {
     private final ReservaRepository reservaRepository;
     private final RecursoRepository recursoRepository;
+    private final UsuarioRepository usuarioRepository;
 
-    public ReservaService(ReservaRepository reservaRepository, RecursoRepository recursoRepository) {
+    public ReservaService(ReservaRepository reservaRepository,
+                          RecursoRepository recursoRepository,
+                          UsuarioRepository usuarioRepository) {
         this.reservaRepository = reservaRepository;
         this.recursoRepository = recursoRepository;
+        this.usuarioRepository = usuarioRepository;
     }
 
     public ReservaResponse create(ReservaRequest request) {
+        Usuario usuario = usuarioRepository.findById(request.usuarioId())
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Usuário " + request.usuarioId() + " não encontrado"));
+
+        // Lock: two simultaneous requests for the same recurso wait for each other
         Recurso recurso = recursoRepository.findByIdComLock(request.recursoId())
             .orElseThrow(() -> new ResourceNotFoundException(
                 "Recurso " + request.recursoId() + " não encontrado"));
 
         if (!recurso.isAtivo()) {
-            throw new ConflictException("Recurso '" + recurso.getNome() + "' está inativo");
+            throw new BusinessRuleException("Recurso '" + recurso.getNome() + "' está inativo");
         }
 
-        long conflitos = reservaRepository.contarConflitos(recurso.getId(), request.inicio(), request.fim());
+        long conflitos = reservaRepository.contarConflitos(
+            recurso.getId(), request.dataInicio(), request.dataFim());
         if (conflitos > 0) {
             throw new ConflictException("Recurso '" + recurso.getNome() + "' já está reservado nesse período");
         }
 
-        Reserva reserva = new Reserva(recurso, request.responsavel(), request.inicio(), request.fim());
+        Reserva reserva = new Reserva(recurso, usuario,
+            request.dataInicio(), request.dataFim(), request.observacao());
         return toResponse(reservaRepository.save(reserva));
     }
 
@@ -50,8 +64,8 @@ public class ReservaService {
     @Transactional(readOnly = true)
     public List<ReservaResponse> findAll(Long recursoId) {
         List<Reserva> reservas = (recursoId == null)
-            ? reservaRepository.findAllByOrderByInicioAsc()
-            : reservaRepository.findByRecursoIdOrderByInicioAsc(recursoId);
+            ? reservaRepository.findAllByOrderByDataInicioAsc()
+            : reservaRepository.findByRecursoIdOrderByDataInicioAsc(recursoId);
         return reservas.stream().map(this::toResponse).toList();
     }
 
@@ -74,9 +88,13 @@ public class ReservaService {
             r.getId(),
             r.getRecurso().getId(),
             r.getRecurso().getNome(),
-            r.getResponsavel(),
-            r.getInicio(),
-            r.getFim(),
+            r.getRecurso().getTipo(),
+            r.getUsuario().getId(),
+            r.getUsuario().getNome(),
+            r.getUsuario().getDepartamento(),
+            r.getDataInicio(),
+            r.getDataFim(),
+            r.getObservacao(),
             r.getStatus());
     }
 }

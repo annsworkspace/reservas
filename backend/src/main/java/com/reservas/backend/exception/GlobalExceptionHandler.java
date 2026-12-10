@@ -49,4 +49,11 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT)
             .body(Map.of("error", exception.getMessage()));
     }
+
+        // 400: breaks a business rule (e.g. booking an inactive recurso)
+    @ExceptionHandler(BusinessRuleException.class)
+    public ResponseEntity<Map<String, String>> businessRule(BusinessRuleException exception) {
+        return ResponseEntity.badRequest()
+            .body(Map.of("error", exception.getMessage()));
+    }
 }

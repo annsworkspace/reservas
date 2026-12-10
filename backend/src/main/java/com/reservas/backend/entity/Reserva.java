@@ -10,31 +10,37 @@ public class Reserva {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // Many reservations → one recurso. Creates a "recurso_id" column (foreign key)
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "recurso_id", nullable = false)
     private Recurso recurso;
 
-    @Column(nullable = false, length = 100)
-    private String responsavel;
+    // Who booked it: replaces the old "responsavel" text
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "usuario_id", nullable = false)
+    private Usuario usuario;
 
-    @Column(nullable = false)
-    private LocalDateTime inicio;
+    @Column(name = "data_inicio", nullable = false)
+    private LocalDateTime dataInicio;
 
-    @Column(nullable = false)
-    private LocalDateTime fim;
+    @Column(name = "data_fim", nullable = false)
+    private LocalDateTime dataFim;
+
+    @Column(length = 255)
+    private String observacao;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    private StatusReserva status = StatusReserva.ATIVA;
+    private StatusReserva status = StatusReserva.CONFIRMADA;
 
     protected Reserva() {}
 
-    public Reserva(Recurso recurso, String responsavel, LocalDateTime inicio, LocalDateTime fim) {
+    public Reserva(Recurso recurso, Usuario usuario, LocalDateTime dataInicio,
+                   LocalDateTime dataFim, String observacao) {
         this.recurso = recurso;
-        this.responsavel = responsavel;
-        this.inicio = inicio;
-        this.fim = fim;
+        this.usuario = usuario;
+        this.dataInicio = dataInicio;
+        this.dataFim = dataFim;
+        this.observacao = observacao;
     }
 
     public void cancelar() {
@@ -43,8 +49,9 @@ public class Reserva {
 
     public Long getId() { return id; }
     public Recurso getRecurso() { return recurso; }
-    public String getResponsavel() { return responsavel; }
-    public LocalDateTime getInicio() { return inicio; }
-    public LocalDateTime getFim() { return fim; }
+    public Usuario getUsuario() { return usuario; }
+    public LocalDateTime getDataInicio() { return dataInicio; }
+    public LocalDateTime getDataFim() { return dataFim; }
+    public String getObservacao() { return observacao; }
     public StatusReserva getStatus() { return status; }
 }
