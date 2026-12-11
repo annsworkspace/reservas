@@ -1,7 +1,7 @@
 info:
   name: Criar reserva base
   type: http
-  seq: 4
+  seq: 1
 
 http:
   method: POST
@@ -22,7 +22,7 @@ runtime:
   scripts:
     - type: before-request
       code: |-
-        // Picks a random day 30 to 330 days from now, so each run uses fresh dates
+        // Sorteia um dia entre 30 e 330 dias à frente, para cada execução usar datas novas
         const d = new Date();
         d.setDate(d.getDate() + 30 + Math.floor(Math.random() * 300));
         const mm = String(d.getMonth() + 1).padStart(2, "0");
@@ -32,7 +32,7 @@ runtime:
         bru.setVar("ano", d.getFullYear());
     - type: after-response
       code: |-
-        // Saves the new id as {{reservaId}} for the next requests
+        // Guarda o id criado em {{reservaId}} para as próximas requisições
         bru.setVar("reservaId", res.body.id);
     - type: tests
       code: |-

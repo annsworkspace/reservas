@@ -1,0 +1,119 @@
+package com.reservas.backend.servico;
+
+import com.reservas.backend.dto.RequisicaoReserva;
+import com.reservas.backend.dto.RespostaReserva;
+import com.reservas.backend.entidade.Recurso;
+import com.reservas.backend.entidade.Reserva;
+import com.reservas.backend.entidade.StatusReserva;
+import com.reservas.backend.entidade.Usuario;
+import com.reservas.backend.excecao.ExcecaoConflito;
+import com.reservas.backend.excecao.ExcecaoNaoEncontrado;
+import com.reservas.backend.excecao.ExcecaoRegraNegocio;
+import com.reservas.backend.repositorio.RecursoRepositorio;
+import com.reservas.backend.repositorio.ReservaRepositorio;
+import com.reservas.backend.repositorio.UsuarioRepositorio;
+import jakarta.persistence.criteria.Predicate;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@Transactional
+public class ReservaServico {
+    private final ReservaRepositorio reservaRepositorio;
+    private final RecursoRepositorio recursoRepositorio;
+    private final UsuarioRepositorio usuarioRepositorio;
+
+    public ReservaServico(ReservaRepositorio reservaRepositorio,
+                          RecursoRepositorio recursoRepositorio,
+                          UsuarioRepositorio usuarioRepositorio) {
+        this.reservaRepositorio = reservaRepositorio;
+        this.recursoRepositorio = recursoRepositorio;
+        this.usuarioRepositorio = usuarioRepositorio;
+    }
+
+    public RespostaReserva criar(RequisicaoReserva requisicao) {
+        Usuario usuario = usuarioRepositorio.findById(requisicao.usuarioId())
+            .orElseThrow(() -> new ExcecaoNaoEncontrado(
+                "Usuário " + requisicao.usuarioId() + " não encontrado"));
+
+        // Bloqueio: duas requisições simultâneas para o mesmo recurso esperam uma pela outra
+        Recurso recurso = recursoRepositorio.buscarPorIdComBloqueio(requisicao.recursoId())
+            .orElseThrow(() -> new ExcecaoNaoEncontrado(
+                "Recurso " + requisicao.recursoId() + " não encontrado"));
+
+        if (!recurso.isAtivo()) {
+            throw new ExcecaoRegraNegocio("Recurso '" + recurso.getNome() + "' está inativo");
+        }
+
+        long conflitos = reservaRepositorio.contarConflitos(
+            recurso.getId(), requisicao.dataInicio(), requisicao.dataFim());
+        if (conflitos > 0) {
+            throw new ExcecaoConflito("Recurso '" + recurso.getNome() + "' já está reservado nesse período");
+        }
+
+        Reserva reserva = new Reserva(recurso, usuario,
+            requisicao.dataInicio(), requisicao.dataFim(), requisicao.observacao());
+        return paraResposta(reservaRepositorio.save(reserva));
+    }
+
+    @Transactional(readOnly = true)
+    public RespostaReserva buscarPorId(Long id) {
+        return paraResposta(buscarReserva(id));
+    }
+
+    // Todos os filtros são opcionais: só os informados entram no WHERE
+    @Transactional(readOnly = true)
+    public List<RespostaReserva> listar(LocalDate data, StatusReserva status, Long recursoId) {
+        Specification<Reserva> filtro = (raiz, consulta, cb) -> {
+            List<Predicate> condicoes = new ArrayList<>();
+            if (data != null) {
+                // Reservas que acontecem naquele dia: mesma regra de sobreposição, contra [00:00, dia seguinte 00:00)
+                condicoes.add(cb.lessThan(raiz.get("dataInicio"), data.plusDays(1).atStartOfDay()));
+                condicoes.add(cb.greaterThan(raiz.get("dataFim"), data.atStartOfDay()));
+            }
+            if (status != null) {
+                condicoes.add(cb.equal(raiz.get("status"), status));
+            }
+            if (recursoId != null) {
+                condicoes.add(cb.equal(raiz.get("recurso").get("id"), recursoId));
+            }
+            return cb.and(condicoes.toArray(new Predicate[0]));
+        };
+        return reservaRepositorio.findAll(filtro, Sort.by("dataInicio", "id")).stream()
+            .map(this::paraResposta).toList();
+    }
+
+    public RespostaReserva cancelar(Long id) {
+        Reserva reserva = buscarReserva(id);
+        if (reserva.getStatus() == StatusReserva.CANCELADA) {
+            throw new ExcecaoConflito("Reserva " + id + " já está cancelada");
+        }
+        reserva.cancelar();
+        return paraResposta(reserva);
+    }
+
+    private Reserva buscarReserva(Long id) {
+        return reservaRepositorio.findById(id)
+            .orElseThrow(() -> new ExcecaoNaoEncontrado("Reserva " + id + " não encontrada"));
+    }
+
+    private RespostaReserva paraResposta(Reserva r) {
+        return new RespostaReserva(
+            r.getId(),
+            r.getRecurso().getId(),
+            r.getRecurso().getNome(),
+            r.getRecurso().getTipo(),
+            r.getUsuario().getId(),
+            r.getUsuario().getNome(),
+            r.getUsuario().getDepartamento(),
+            r.getDataInicio(),
+            r.getDataFim(),
+            r.getObservacao(),
+            r.getStatus());
+    }
+}

@@ -1,7 +1,7 @@
 opencollection: 1.0.0
 
 info:
-  name: Reservas API
+  name: API de Reservas
 config:
   proxy:
     inherit: true

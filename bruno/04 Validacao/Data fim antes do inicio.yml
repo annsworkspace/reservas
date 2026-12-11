@@ -29,7 +29,7 @@ runtime:
         bru.setVar("dia", `${d.getFullYear()}-${mm}-${dd}`);
         bru.setVar("mes", d.getMonth() + 1);
         bru.setVar("ano", d.getFullYear());
-    - type: after-response
+    - type: tests
       code: |-
         test("retorna 400 Bad Request", function () {
           expect(res.status).to.equal(400);

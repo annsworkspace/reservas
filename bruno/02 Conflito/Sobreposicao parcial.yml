@@ -27,7 +27,7 @@ runtime:
         });
 
         test("explica o motivo", function () {
-          expect(res.body.error).to.contain("já está reservado");
+          expect(res.body.erro).to.contain("já está reservado");
         });
 
 settings:

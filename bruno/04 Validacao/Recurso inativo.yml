@@ -27,7 +27,7 @@ runtime:
         });
 
         test("informa que o recurso está inativo", function () {
-          expect(res.body.error).to.contain("inativo");
+          expect(res.body.erro).to.contain("inativo");
         });
 
 settings:

@@ -9,5 +9,4 @@ INSERT INTO recursos (nome, tipo, capacidade, ativo) VALUES
     ('Sala de Treinamento',  'SALA',        20,   TRUE),
     ('Notebook Dell 01',     'EQUIPAMENTO', NULL, TRUE),
     ('Projetor Epson',       'EQUIPAMENTO', NULL, TRUE),
-    ('Projetor Antigo',      'EQUIPAMENTO', NULL, FALSE);  -- inactive: for testing the 400
-    
+    ('Projetor Antigo',      'EQUIPAMENTO', NULL, FALSE);  -- inativo: para testar o erro 400

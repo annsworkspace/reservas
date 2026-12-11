@@ -1,7 +1,7 @@
 info:
   name: Mesmo horario
   type: http
-  seq: 1
+  seq: 2
 
 http:
   method: POST
@@ -27,7 +27,7 @@ runtime:
         });
 
         test("explica o motivo", function () {
-          expect(res.body.error).to.contain("já está reservado");
+          expect(res.body.erro).to.contain("já está reservado");
         });
 
 settings:
