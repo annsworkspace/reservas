@@ -1,0 +1,39 @@
+info:
+  name: Reagendar mesmo horario
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/reservas"
+  body:
+    type: json
+    data: |-
+      {
+        "recursoId": {{recursoId}},
+        "usuarioId": 3,
+        "dataInicio": "{{dia}}T14:00:00",
+        "dataFim": "{{dia}}T16:00:00",
+        "observacao": "Reagendada após cancelamento"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("horário liberado: retorna 201 Created", function () {
+          expect(res.status).to.equal(201);
+        });
+
+        test("é uma reserva nova, não a cancelada", function () {
+          expect(res.body.id).to.not.equal(bru.getVar("reservaId"));
+          expect(res.body.status).to.equal("CONFIRMADA");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

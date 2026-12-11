@@ -1,0 +1,36 @@
+info:
+  name: Relatorio Mensal
+  type: http
+  seq: 3
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/relatorios/mais-utilizados?mes={{mes}}&ano={{ano}}"
+  params:
+    - name: mes
+      value: "{{mes}}"
+      type: query
+    - name: ano
+      value: "{{ano}}"
+      type: query
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("retorna 200 OK", function () {
+          expect(res.status).to.equal(200);
+        });
+
+        test("o recurso reservado conta pelo menos 1 uso", function () {
+          const linha = res.body.find(l => l.recursoId == bru.getEnvVar("recursoId"));
+          expect(linha.totalReservas).to.be.at.least(1);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

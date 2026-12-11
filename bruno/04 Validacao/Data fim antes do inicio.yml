@@ -1,0 +1,47 @@
+info:
+  name: Data fim antes do inicio
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/reservas"
+  body:
+    type: json
+    data: |-
+      {
+        "recursoId": {{recursoId}},
+        "usuarioId": {{usuarioId}},
+        "dataInicio": "{{dia}}T16:00:00",
+        "dataFim": "{{dia}}T14:00:00",
+        "observacao": "Datas invertidas"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        const d = new Date();
+        d.setDate(d.getDate() + 30 + Math.floor(Math.random() * 300));
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        bru.setVar("dia", `${d.getFullYear()}-${mm}-${dd}`);
+        bru.setVar("mes", d.getMonth() + 1);
+        bru.setVar("ano", d.getFullYear());
+    - type: after-response
+      code: |-
+        test("retorna 400 Bad Request", function () {
+          expect(res.status).to.equal(400);
+        });
+
+        test("aponta o erro de período", function () {
+          expect(res.body.periodoValido).to.equal("dataFim deve ser depois de dataInicio");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,0 +1,38 @@
+info:
+  name: Mesmo horario
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/reservas"
+  body:
+    type: json
+    data: |-
+      {
+        "recursoId": {{recursoId}},
+        "usuarioId": 2,
+        "dataInicio": "{{dia}}T14:00:00",
+        "dataFim": "{{dia}}T16:00:00",
+        "observacao": "Tentativa no mesmo horário"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("retorna 409 Conflict", function () {
+          expect(res.status).to.equal(409);
+        });
+
+        test("explica o motivo", function () {
+          expect(res.body.error).to.contain("já está reservado");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

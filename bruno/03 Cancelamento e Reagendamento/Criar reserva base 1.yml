@@ -1,0 +1,52 @@
+info:
+  name: Criar reserva base
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/reservas"
+  body:
+    type: json
+    data: |-
+      {
+        "recursoId": {{recursoId}},
+        "usuarioId": {{usuarioId}},
+        "dataInicio": "{{dia}}T14:00:00",
+        "dataFim": "{{dia}}T16:00:00",
+        "observacao": "Reunião de planejamento"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        // Picks a random day 30 to 330 days from now, so each run uses fresh dates
+        const d = new Date();
+        d.setDate(d.getDate() + 30 + Math.floor(Math.random() * 300));
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        bru.setVar("dia", `${d.getFullYear()}-${mm}-${dd}`);
+        bru.setVar("mes", d.getMonth() + 1);
+        bru.setVar("ano", d.getFullYear());
+    - type: after-response
+      code: |-
+        // Saves the new id as {{reservaId}} for the next requests
+        bru.setVar("reservaId", res.body.id);
+    - type: tests
+      code: |-
+        test("retorna 201 Created", function () {
+          expect(res.status).to.equal(201);
+        });
+
+        test("reserva nasce CONFIRMADA", function () {
+          expect(res.body.status).to.equal("CONFIRMADA");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

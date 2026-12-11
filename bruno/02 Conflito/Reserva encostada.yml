@@ -1,0 +1,36 @@
+info:
+  name: Reserva encostada
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/reservas"
+  body:
+    type: json
+    data: |-
+      {
+        "recursoId": {{recursoId}},
+        "usuarioId": 2,
+        "dataInicio": "{{dia}}T16:00:00",
+        "dataFim": "{{dia}}T17:00:00",
+        "observacao": "Começa quando a outra termina"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("reserva encostada é permitida (201)", function () {
+          expect(res.status).to.equal(201);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Começa quando a outra termina

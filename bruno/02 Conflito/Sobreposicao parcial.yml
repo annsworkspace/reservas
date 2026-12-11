@@ -1,0 +1,40 @@
+info:
+  name: Sobreposicao parcial
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/reservas"
+  body:
+    type: json
+    data: |-
+      {
+        "recursoId": {{recursoId}},
+        "usuarioId": 2,
+        "dataInicio": "{{dia}}T15:00:00",
+        "dataFim": "{{dia}}T17:00:00",
+        "observacao": "Sobrepõe a segunda metade"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("retorna 409 Conflict", function () {
+          expect(res.status).to.equal(409);
+        });
+
+        test("explica o motivo", function () {
+          expect(res.body.error).to.contain("já está reservado");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Sobrepõe a segunda metade

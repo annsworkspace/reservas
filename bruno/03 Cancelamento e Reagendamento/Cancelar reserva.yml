@@ -1,0 +1,28 @@
+info:
+  name: Cancelar reserva
+  type: http
+  seq: 2
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/api/reservas/{{reservaId}}/cancelar"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("retorna 200 OK", function () {
+          expect(res.status).to.equal(200);
+        });
+
+        test("status muda para CANCELADA", function () {
+          expect(res.body.status).to.equal("CANCELADA");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

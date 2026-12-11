@@ -1,0 +1,36 @@
+info:
+  name: Listar
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/reservas?data={{dia}}&status=CONFIRMADA"
+  params:
+    - name: data
+      value: "{{dia}}"
+      type: query
+    - name: status
+      value: CONFIRMADA
+      type: query
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("retorna 200 OK", function () {
+          expect(res.status).to.equal(200);
+        });
+
+        test("a reserva criada aparece na lista", function () {
+          const ids = res.body.map(r => r.id);
+          expect(ids).to.include(bru.getVar("reservaId"));
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
