@@ -18,3 +18,8 @@ tr.inativo td {
 .acoes {
   text-align: right;
 }
+
+/* Espaço entre "Editar" e "Desativar" */
+.acoes > * + * {
+  margin-left: 0.5rem;
+}

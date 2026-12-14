@@ -1,10 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Recurso, TipoRecurso } from '../../modelos/modelos';
 import { mensagemDeErro } from '../../servicos/erros';
 import { FiltroRecursos, RecursoServico } from '../../servicos/recurso-servico';
 
 @Component({
-  imports: [],
+  imports: [RouterLink],
   selector: 'app-lista-recursos',
   styleUrl: './lista-recursos.css',
   templateUrl: './lista-recursos.html',
