@@ -3,6 +3,7 @@ import { FormularioRecurso } from './paginas/formulario-recurso/formulario-recur
 import { ListaRecursos } from './paginas/lista-recursos/lista-recursos';
 import { ListaReservas } from './paginas/lista-reservas/lista-reservas';
 import { NovaReserva } from './paginas/nova-reserva/nova-reserva';
+import { RelatorioMensal } from './paginas/relatorio-mensal/relatorio-mensal';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'reservas', pathMatch: 'full' },
@@ -12,4 +13,5 @@ export const routes: Routes = [
   { path: 'recursos/novo', component: FormularioRecurso, title: 'Novo recurso' },
   { path: 'recursos/:id/editar', component: FormularioRecurso, title: 'Editar recurso' },
   { path: '**', redirectTo: 'reservas' },
+  { path: 'relatorio', component: RelatorioMensal, title: 'Relatório mensal' },
 ];
