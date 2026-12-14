@@ -1,0 +1,52 @@
+<div class="topo-pagina">
+  <h1>Recursos mais utilizados</h1>
+
+  <div class="seletor-mes">
+    <button class="secundario" (click)="andarMeses(-1)" aria-label="Mês anterior">‹</button>
+    <input
+      type="month"
+      [value]="mesAno()"
+      (change)="mudarMes(campoMes.value)"
+      #campoMes
+      aria-label="Mês do relatório"
+    />
+    <button class="secundario" (click)="andarMeses(1)" aria-label="Próximo mês">›</button>
+  </div>
+</div>
+
+@if (ranking.error()) {
+  <p class="erro">{{ mensagemDeErro(ranking.error()) }}</p>
+} @else if (ranking.isLoading()) {
+  <p>Carregando...</p>
+} @else {
+  <div class="cartao">
+    <p class="resumo">
+      <strong>{{ total() }}</strong>
+      {{ total() === 1 ? 'reserva confirmada' : 'reservas confirmadas' }}
+      em {{ nomeDoMes() }}
+    </p>
+
+    @if (total() === 0) {
+      <p class="vazio">Nenhum recurso foi reservado neste mês.</p>
+    } @else {
+      <ol class="ranking">
+        @for (item of ranking.value(); track item.recursoId) {
+          <li [title]="item.recursoNome + ': ' + item.totalReservas + ' reserva(s)'">
+            <span class="nome">
+              {{ item.recursoNome }}
+              <small>{{ item.tipo === 'SALA' ? 'Sala' : 'Equipamento' }}</small>
+            </span>
+            <span class="trilho">
+              @if (item.totalReservas > 0) {
+                <span class="barra" [style.width.%]="largura(item)"></span>
+              }
+            </span>
+            <span class="valor">{{ item.totalReservas }}</span>
+          </li>
+        }
+      </ol>
+    }
+
+    <p class="nota">Conta só reservas confirmadas que começam no mês escolhido.</p>
+  </div>
+}
