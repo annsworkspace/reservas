@@ -1,0 +1,53 @@
+<h1>{{ editando ? 'Editar recurso' : 'Novo recurso' }}</h1>
+
+@if (erro(); as mensagem) {
+  <p class="erro">{{ mensagem }}</p>
+}
+
+@if (recursoInativo()) {
+  <p class="aviso">Este recurso está inativo e não pode ser reservado.</p>
+}
+
+@if (carregando()) {
+  <p>Carregando...</p>
+} @else {
+  <form [formGroup]="formulario" (ngSubmit)="salvar()" class="cartao">
+    <label>
+      Nome
+      <input type="text" formControlName="nome" maxlength="100" />
+      @if (mostrarErro('nome', 'required')) {
+        <span class="erro-campo">Informe o nome.</span>
+      }
+    </label>
+
+    <fieldset>
+      <legend>Tipo</legend>
+      <label class="opcao">
+        <input type="radio" formControlName="tipo" value="SALA" />
+        Sala
+      </label>
+      <label class="opcao">
+        <input type="radio" formControlName="tipo" value="EQUIPAMENTO" />
+        Equipamento
+      </label>
+    </fieldset>
+
+    <label>
+      Capacidade <small>(opcional: deixe vazio para equipamentos)</small>
+      <input type="number" formControlName="capacidade" min="1" step="1" />
+      @if (mostrarErro('capacidade', 'min')) {
+        <span class="erro-campo">A capacidade precisa ser maior que zero.</span>
+      }
+      @if (mostrarErro('capacidade', 'inteiro')) {
+        <span class="erro-campo">Use um número inteiro.</span>
+      }
+    </label>
+
+    <div class="acoes">
+      <a routerLink="/recursos" class="botao secundario">Voltar</a>
+      <button type="submit" [disabled]="salvando()">
+        {{ salvando() ? 'Salvando...' : 'Salvar' }}
+      </button>
+    </div>
+  </form>
+}
