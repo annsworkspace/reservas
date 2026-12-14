@@ -13,4 +13,5 @@ export const routes: Routes = [
   { path: 'recursos/novo', component: FormularioRecurso, title: 'Novo recurso' },
   { path: 'recursos/:id/editar', component: FormularioRecurso, title: 'Editar recurso' },
   { path: '**', redirectTo: 'reservas' },
+  { path: 'relatorio', component: RelatorioMensal, title: 'Relatório mensal' },
 ];
