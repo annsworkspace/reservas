@@ -1,0 +1,86 @@
+<h1>Reservas</h1>
+
+<div class="filtros">
+  <label>
+    Dia
+    <input type="date" [value]="filtro().data" (change)="mudarData(campoData.value)" #campoData />
+  </label>
+
+  <label>
+    Situação
+    <select [value]="filtro().status" (change)="mudarStatus(seletorStatus.value)" #seletorStatus>
+      <option value="">Todas</option>
+      <option value="CONFIRMADA">Confirmadas</option>
+      <option value="CANCELADA">Canceladas</option>
+    </select>
+  </label>
+
+  <label>
+    Recurso
+    <select (change)="mudarRecurso(seletorRecurso.value)" #seletorRecurso>
+      <option value="" [selected]="filtro().recursoId === null">Todos</option>
+      @for (recurso of recursos.value(); track recurso.id) {
+        <option [value]="recurso.id" [selected]="filtro().recursoId === recurso.id">
+          {{ recurso.nome }}
+        </option>
+      }
+    </select>
+  </label>
+
+  <button class="secundario" (click)="limparFiltros()">Limpar filtros</button>
+</div>
+
+@if (erroAcao(); as erro) {
+  <p class="erro">{{ erro }}</p>
+}
+
+@if (reservas.error()) {
+  <p class="erro">{{ mensagemDeErro(reservas.error()) }}</p>
+} @else if (reservas.isLoading()) {
+  <p>Carregando...</p>
+} @else {
+  <table>
+    <thead>
+      <tr>
+        <th>Recurso</th>
+        <th>Usuário</th>
+        <th>Início</th>
+        <th>Fim</th>
+        <th>Observação</th>
+        <th>Situação</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (reserva of reservas.value(); track reserva.id) {
+        <tr [class.cancelada]="reserva.status === 'CANCELADA'">
+          <td>
+            {{ reserva.recursoNome }}
+            <small>{{ reserva.recursoTipo === 'SALA' ? 'Sala' : 'Equipamento' }}</small>
+          </td>
+          <td>
+            {{ reserva.usuarioNome }}
+            <small>{{ reserva.usuarioDepartamento }}</small>
+          </td>
+          <td>{{ reserva.dataInicio | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td>{{ reserva.dataFim | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td>{{ reserva.observacao ?? '—' }}</td>
+          <td>
+            <span class="etiqueta" [class.confirmada]="reserva.status === 'CONFIRMADA'">
+              {{ reserva.status === 'CONFIRMADA' ? 'Confirmada' : 'Cancelada' }}
+            </span>
+          </td>
+          <td class="acoes">
+            @if (reserva.status === 'CONFIRMADA') {
+              <button class="perigo" (click)="cancelar(reserva)">Cancelar</button>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="7">Nenhuma reserva encontrada.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}

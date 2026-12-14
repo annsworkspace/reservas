@@ -1,0 +1,63 @@
+<h1>Recursos</h1>
+
+<div class="filtros">
+  <label>
+    Tipo
+    <select [value]="filtro().tipo" (change)="mudarTipo(seletorTipo.value)" #seletorTipo>
+      <option value="">Todos</option>
+      <option value="SALA">Sala</option>
+      <option value="EQUIPAMENTO">Equipamento</option>
+    </select>
+  </label>
+
+  <label>
+    <input
+      type="checkbox"
+      [checked]="filtro().incluirInativos"
+      (change)="mudarInativos(caixaInativos.checked)"
+      #caixaInativos
+    />
+    Mostrar inativos
+  </label>
+</div>
+
+@if (erroAcao(); as erro) {
+  <p class="erro">{{ erro }}</p>
+}
+
+@if (recursos.error()) {
+  <p class="erro">{{ mensagemDeErro(recursos.error()) }}</p>
+} @else if (recursos.isLoading()) {
+  <p>Carregando...</p>
+} @else {
+  <table>
+    <thead>
+      <tr>
+        <th>Nome</th>
+        <th>Tipo</th>
+        <th>Capacidade</th>
+        <th>Situação</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (recurso of recursos.value(); track recurso.id) {
+        <tr [class.inativo]="!recurso.ativo">
+          <td>{{ recurso.nome }}</td>
+          <td>{{ recurso.tipo === 'SALA' ? 'Sala' : 'Equipamento' }}</td>
+          <td>{{ recurso.capacidade ?? '—' }}</td>
+          <td>{{ recurso.ativo ? 'Ativo' : 'Inativo' }}</td>
+          <td class="acoes">
+            @if (recurso.ativo) {
+              <button class="perigo" (click)="desativar(recurso)">Desativar</button>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5">Nenhum recurso encontrado.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}
