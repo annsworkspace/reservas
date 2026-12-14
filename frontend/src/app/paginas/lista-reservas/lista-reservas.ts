@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Reserva, StatusReserva } from '../../modelos/modelos';
 import { mensagemDeErro } from '../../servicos/erros';
 import { RecursoServico } from '../../servicos/recurso-servico';
@@ -8,7 +9,7 @@ import { FiltroReservas, ReservaServico } from '../../servicos/reserva-servico';
 const FILTRO_VAZIO: FiltroReservas = { data: '', status: '', recursoId: null };
 
 @Component({
-  imports: [DatePipe],
+  imports: [DatePipe, RouterLink],
   selector: 'app-lista-reservas',
   styleUrl: './lista-reservas.css',
   templateUrl: './lista-reservas.html',

@@ -1,0 +1,78 @@
+<h1>Nova reserva</h1>
+
+@if (erroEnvio(); as erro) {
+  <p class="erro">{{ erro }}</p>
+}
+
+<form [formGroup]="formulario" (ngSubmit)="salvar()" class="cartao">
+  <label>
+    Recurso
+    <select formControlName="recursoId">
+      <option value="" disabled>Selecione...</option>
+      @for (recurso of recursos.value(); track recurso.id) {
+        <option [value]="recurso.id">
+          {{ recurso.nome }}
+          @if (recurso.capacidade) {
+            ({{ recurso.capacidade }} pessoas)
+          }
+        </option>
+      }
+    </select>
+    @if (mostrarErro('recursoId', 'required')) {
+      <span class="erro-campo">Escolha um recurso.</span>
+    }
+  </label>
+
+  <label>
+    Usuário
+    <select formControlName="usuarioId">
+      <option value="" disabled>Selecione...</option>
+      @for (usuario of usuarios.value(); track usuario.id) {
+        <option [value]="usuario.id">{{ usuario.nome }} — {{ usuario.departamento }}</option>
+      }
+    </select>
+    @if (mostrarErro('usuarioId', 'required')) {
+      <span class="erro-campo">Escolha quem está reservando.</span>
+    }
+  </label>
+
+  <div class="linha">
+    <label>
+      Início
+      <input type="datetime-local" formControlName="dataInicio" [min]="minimo" />
+      @if (mostrarErro('dataInicio', 'required')) {
+        <span class="erro-campo">Informe o início.</span>
+      }
+      @if (mostrarErro('dataInicio', 'passado')) {
+        <span class="erro-campo">O início precisa ser no futuro.</span>
+      }
+    </label>
+
+    <label>
+      Fim
+      <input
+        type="datetime-local"
+        formControlName="dataFim"
+        [min]="formulario.controls.dataInicio.value || minimo"
+      />
+      @if (mostrarErro('dataFim', 'required')) {
+        <span class="erro-campo">Informe o fim.</span>
+      }
+      @if (mostrarErroPeriodo()) {
+        <span class="erro-campo">O fim precisa ser depois do início.</span>
+      }
+    </label>
+  </div>
+
+  <label>
+    Observação <small>(opcional)</small>
+    <textarea formControlName="observacao" rows="3" maxlength="255"></textarea>
+  </label>
+
+  <div class="acoes">
+    <a routerLink="/reservas" class="botao secundario">Voltar</a>
+    <button type="submit" [disabled]="salvando()">
+      {{ salvando() ? 'Salvando...' : 'Reservar' }}
+    </button>
+  </div>
+</form>
