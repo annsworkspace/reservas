@@ -39,11 +39,11 @@ class FiltrosTest {
         projetor = recursoServico.criar(new RequisicaoRecurso("Projetor", TipoRecurso.EQUIPAMENTO, null)).id();
         Long inativa = recursoServico.criar(new RequisicaoRecurso("Sala Velha", TipoRecurso.SALA, 4)).id();
         recursoServico.desativar(inativa);
-        usuario = usuarioRepositorio.save(new Usuario("Ana", "ana.f@empresa.com", "TI")).getId();
+        usuario = usuarioRepositorio.save(new Usuario("Ana", "ana.f@empresa.com", "TI", "hash-de-teste")).getId();
     }
 
     private RespostaReserva reservar(Long recurso, LocalDateTime inicio, LocalDateTime fim) {
-        return reservaServico.criar(new RequisicaoReserva(recurso, usuario, inicio, fim, null));
+        return reservaServico.criar(new RequisicaoReserva(recurso, inicio, fim, null), usuario);
     }
 
     @Test

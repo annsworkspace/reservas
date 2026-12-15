@@ -25,9 +25,6 @@ describe('NovaReserva', () => {
     backendFalso
       .expectOne((r) => r.url === `${URL_API}/recursos`)
       .flush([{ id: 1, nome: 'Sala de Reunião 1', tipo: 'SALA', capacidade: 8, ativo: true }]);
-    backendFalso
-      .expectOne(`${URL_API}/usuarios`)
-      .flush([{ id: 2, nome: 'Bruno Lima', email: 'bruno.lima@empresa.com', departamento: 'Financeiro' }]);
   });
 
   // formulario e salvar são "protected": com colchetes o teste consegue acessar
@@ -39,7 +36,6 @@ describe('NovaReserva', () => {
   function preencher(valores: Partial<ReturnType<typeof formulario>['value']>) {
     formulario().patchValue({
       recursoId: '1',
-      usuarioId: '2',
       dataInicio: '2099-01-10T09:00',
       dataFim: '2099-01-10T10:00',
       observacao: '',
@@ -88,7 +84,6 @@ describe('NovaReserva', () => {
     const requisicao = backendFalso.expectOne(`${URL_API}/reservas`);
     expect(requisicao.request.body).toEqual({
       recursoId: 1,
-      usuarioId: 2,
       dataInicio: '2099-01-10T09:00:00',
       dataFim: '2099-01-10T10:00:00',
       observacao: null,

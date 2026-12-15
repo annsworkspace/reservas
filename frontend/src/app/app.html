@@ -1,10 +1,16 @@
 <header class="cabecalho">
   <span class="marca">Reservas</span>
-  <nav>
-    <a routerLink="/reservas" routerLinkActive="ativo">Reservas</a>
-    <a routerLink="/recursos" routerLinkActive="ativo">Recursos</a>
-    <a routerLink="/relatorio" routerLinkActive="ativo">Relatório</a>
-  </nav>
+  @if (usuario(); as eu) {
+    <nav>
+      <a routerLink="/reservas" routerLinkActive="ativo">Reservas</a>
+      <a routerLink="/recursos" routerLinkActive="ativo">Recursos</a>
+      <a routerLink="/relatorio" routerLinkActive="ativo">Relatório</a>
+    </nav>
+    <div class="conta">
+      <span>{{ eu.nome }} <small>{{ eu.departamento }}</small></span>
+      <button class="secundario" (click)="sair()">Sair</button>
+    </div>
+  }
 </header>
 
 <main class="conteudo">

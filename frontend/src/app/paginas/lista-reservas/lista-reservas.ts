@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core'; // NOVO: computed
 import { RouterLink } from '@angular/router';
 import { Reserva, StatusReserva, TipoRecurso } from '../../modelos/modelos';
+import { AutenticacaoServico } from '../../servicos/autenticacao-servico';
 import { mensagemDeErro } from '../../servicos/erros';
 import { RecursoServico } from '../../servicos/recurso-servico';
 import { RelatorioServico } from '../../servicos/relatorio-servico'; // NOVO
@@ -32,7 +33,17 @@ export class ListaReservas {
     signal({ tipo: '', incluirInativos: true }),
   );
   protected readonly erroAcao = signal<string | null>(null);
+  // Para marcar as reservas de quem está logado com "você"
+  protected readonly usuario = inject(AutenticacaoServico).usuarioAtual;
   protected readonly mensagemDeErro = mensagemDeErro;
+
+  // "Só minhas": filtra na tela, sem nova chamada à API
+  protected readonly soMinhas = signal(false);
+  protected readonly reservasVisiveis = computed(() => {
+    const todas = this.reservas.value();
+    const eu = this.usuario();
+    return this.soMinhas() && eu ? todas.filter((r) => r.usuarioId === eu.id) : todas;
+  });
 
   // NOVO: painel "mais usados", mesmo endpoint da página de relatório, fixo no mês atual
   protected readonly maisUsados = inject(RelatorioServico).maisUtilizados(signal(mesAtual()));
@@ -60,6 +71,7 @@ export class ListaReservas {
 
   protected limparFiltros(): void {
     this.filtro.set(FILTRO_VAZIO);
+    this.soMinhas.set(false);
   }
 
   protected cancelar(reserva: Reserva): void {

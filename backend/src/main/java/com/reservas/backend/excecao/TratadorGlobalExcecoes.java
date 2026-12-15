@@ -6,6 +6,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -59,6 +60,12 @@ public class TratadorGlobalExcecoes {
     @ExceptionHandler(ExcecaoRegraNegocio.class)
     public ResponseEntity<Map<String, String>> regraNegocio(ExcecaoRegraNegocio excecao) {
         return erro(HttpStatus.BAD_REQUEST, excecao.getMessage());
+    }
+
+    // 401: e-mail ou senha errados no POST /api/autenticacao/entrar
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<Map<String, String>> naoAutenticado(AuthenticationException excecao) {
+        return erro(HttpStatus.UNAUTHORIZED, "E-mail ou senha inválidos");
     }
 
     private ResponseEntity<Map<String, String>> erro(HttpStatus status, String mensagem) {

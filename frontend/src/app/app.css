@@ -36,3 +36,18 @@ nav a:hover {
   margin: 0 auto;
   padding: 2rem;
 }
+/* Nome de quem está logado + botão Sair, encostados à direita */
+.conta {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-left: auto;
+}
+
+.conta small {
+  color: #cfdcec;
+}
+
+.conta button {
+  padding: 0.25rem 0.75rem;
+}

@@ -8,9 +8,9 @@ import {
 } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { mensagemDeErro } from '../../servicos/erros';
+import { AutenticacaoServico } from '../../servicos/autenticacao-servico';
 import { RecursoServico } from '../../servicos/recurso-servico';
 import { ReservaServico } from '../../servicos/reserva-servico';
-import { UsuarioServico } from '../../servicos/usuario-servico';
 
 // Data e hora de agora no formato do <input type="datetime-local">: "2026-12-15T09:30"
 function agoraLocal(): string {
@@ -51,7 +51,8 @@ export class NovaReserva {
   protected readonly recursos = inject(RecursoServico).listar(
     signal({ tipo: '', incluirInativos: false }),
   );
-  protected readonly usuarios = inject(UsuarioServico).listar();
+  // A reserva sai no nome de quem está logado
+  protected readonly usuario = inject(AutenticacaoServico).usuarioAtual;
 
   protected readonly minimo = agoraLocal();
   protected readonly salvando = signal(false);
@@ -60,7 +61,6 @@ export class NovaReserva {
   protected readonly formulario = inject(NonNullableFormBuilder).group(
     {
       recursoId: ['', Validators.required],
-      usuarioId: ['', Validators.required],
       dataInicio: ['', [Validators.required, noFuturo]],
       dataFim: ['', Validators.required],
       observacao: ['', Validators.maxLength(255)],
@@ -91,7 +91,6 @@ export class NovaReserva {
     this.reservaServico
       .criar({
         recursoId: Number(valores.recursoId),
-        usuarioId: Number(valores.usuarioId),
         // O backend espera LocalDateTime com segundos: "2026-12-15T09:30:00"
         dataInicio: `${valores.dataInicio}:00`,
         dataFim: `${valores.dataFim}:00`,

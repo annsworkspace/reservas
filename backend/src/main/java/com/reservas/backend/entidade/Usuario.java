@@ -7,7 +7,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-// Usuários são cadastrados direto no banco (ver database/seed.sql): a API apenas os lista
+// Usuários se cadastram pela tela "Criar conta" (POST /api/autenticacao/cadastro)
 @Entity
 @Table(name = "usuarios")
 public class Usuario {
@@ -24,16 +24,22 @@ public class Usuario {
     @Column(nullable = false, length = 80)
     private String departamento;
 
+    // Nunca guardamos a senha em si, só o hash BCrypt dela (ex.: "$2a$10$...")
+    @Column(name = "senha_hash", nullable = false, length = 100)
+    private String senhaHash;
+
     protected Usuario() {}
 
-    public Usuario(String nome, String email, String departamento) {
+    public Usuario(String nome, String email, String departamento, String senhaHash) {
         this.nome = nome;
         this.email = email;
         this.departamento = departamento;
+        this.senhaHash = senhaHash;
     }
 
     public Long getId() { return id; }
     public String getNome() { return nome; }
     public String getEmail() { return email; }
     public String getDepartamento() { return departamento; }
+    public String getSenhaHash() { return senhaHash; }
 }

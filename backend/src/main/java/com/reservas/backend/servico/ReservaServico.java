@@ -37,10 +37,10 @@ public class ReservaServico {
         this.usuarioRepositorio = usuarioRepositorio;
     }
 
-    public RespostaReserva criar(RequisicaoReserva requisicao) {
-        Usuario usuario = usuarioRepositorio.findById(requisicao.usuarioId())
-            .orElseThrow(() -> new ExcecaoNaoEncontrado(
-                "Usuário " + requisicao.usuarioId() + " não encontrado"));
+    // usuarioId vem de quem está logado (ver ReservaControlador), não do corpo da requisição
+    public RespostaReserva criar(RequisicaoReserva requisicao, Long usuarioId) {
+        Usuario usuario = usuarioRepositorio.findById(usuarioId)
+            .orElseThrow(() -> new ExcecaoNaoEncontrado("Usuário " + usuarioId + " não encontrado"));
 
         // Bloqueio: duas requisições simultâneas para o mesmo recurso esperam uma pela outra
         Recurso recurso = recursoRepositorio.buscarPorIdComBloqueio(requisicao.recursoId())

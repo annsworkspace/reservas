@@ -11,7 +11,6 @@ http:
     data: |-
       {
         "recursoId": {{recursoId}},
-        "usuarioId": {{usuarioId}},
         "dataInicio": "{{dia}}T14:00:00",
         "dataFim": "{{dia}}T16:00:00",
         "observacao": "Reunião de planejamento"

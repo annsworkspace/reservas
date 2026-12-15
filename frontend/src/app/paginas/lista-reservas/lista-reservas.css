@@ -82,3 +82,8 @@ tr.cancelada td {
   margin-left: auto;
   color: #1f3a5f;
 }
+.etiqueta.voce {
+  margin-left: 0.4rem;
+  background: #e4ecf7;
+  color: #1f3a5f;
+}

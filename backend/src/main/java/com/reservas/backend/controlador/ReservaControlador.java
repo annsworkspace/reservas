@@ -3,13 +3,16 @@ package com.reservas.backend.controlador;
 import com.reservas.backend.dto.RequisicaoReserva;
 import com.reservas.backend.dto.RespostaReserva;
 import com.reservas.backend.entidade.StatusReserva;
+import com.reservas.backend.entidade.TipoRecurso;
 import com.reservas.backend.servico.ReservaServico;
+import com.reservas.backend.servico.UsuarioServico;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -19,20 +22,24 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-import com.reservas.backend.entidade.TipoRecurso;
 
 @RestController
 @RequestMapping("/api/reservas")
 public class ReservaControlador {
     private final ReservaServico servico;
+    private final UsuarioServico usuarioServico;
 
-    public ReservaControlador(ReservaServico servico) {
+    public ReservaControlador(ReservaServico servico, UsuarioServico usuarioServico) {
         this.servico = servico;
+        this.usuarioServico = usuarioServico;
     }
 
     @PostMapping
-    public ResponseEntity<RespostaReserva> criar(@Valid @RequestBody RequisicaoReserva requisicao) {
-        RespostaReserva criada = servico.criar(requisicao);
+    public ResponseEntity<RespostaReserva> criar(@Valid @RequestBody RequisicaoReserva requisicao,
+                                                 Authentication autenticacao) {
+        // Quem reserva é sempre quem está logado: o usuário não vem mais no corpo da requisição
+        Long usuarioId = usuarioServico.buscarPorEmail(autenticacao.getName()).id();
+        RespostaReserva criada = servico.criar(requisicao, usuarioId);
         URI localizacao = ServletUriComponentsBuilder.fromCurrentRequest()
             .path("/{id}").buildAndExpand(criada.id()).toUri();
         return ResponseEntity.created(localizacao).body(criada);
