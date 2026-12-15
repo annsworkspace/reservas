@@ -2,12 +2,13 @@ import { HttpClient, httpResource } from '@angular/common/http';
 import { inject, Service, Signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { URL_API } from '../configuracao';
-import { RequisicaoReserva, Reserva, StatusReserva } from '../modelos/modelos';
+import { RequisicaoReserva, Reserva, StatusReserva, TipoRecurso } from '../modelos/modelos';
 
 export interface FiltroReservas {
   data: string; // "2026-12-15" ou vazio
   status: StatusReserva | '';
   recursoId: number | null;
+  tipo: TipoRecurso | '';
 }
 
 @Service()
@@ -19,7 +20,7 @@ export class ReservaServico {
   listar(filtro: Signal<FiltroReservas>) {
     return httpResource<Reserva[]>(
       () => {
-        const { data, status, recursoId } = filtro();
+        const { data, status, recursoId, tipo } = filtro();
         const params: Record<string, string> = {};
         if (data) {
           params['data'] = data;
@@ -29,6 +30,9 @@ export class ReservaServico {
         }
         if (recursoId !== null) {
           params['recursoId'] = String(recursoId);
+        }
+        if (tipo) {
+          params['tipo'] = tipo;
         }
         return { url: this.url, params };
       },

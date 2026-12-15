@@ -1,12 +1,13 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Reserva, StatusReserva } from '../../modelos/modelos';
+import { Reserva, StatusReserva, TipoRecurso } from '../../modelos/modelos';
 import { mensagemDeErro } from '../../servicos/erros';
 import { RecursoServico } from '../../servicos/recurso-servico';
 import { FiltroReservas, ReservaServico } from '../../servicos/reserva-servico';
 
-const FILTRO_VAZIO: FiltroReservas = { data: '', status: '', recursoId: null };
+
+const FILTRO_VAZIO: FiltroReservas = { data: '', status: '', recursoId: null, tipo: '' };
 
 @Component({
   imports: [DatePipe, RouterLink],
@@ -33,6 +34,10 @@ export class ListaReservas {
 
   protected mudarStatus(status: string): void {
     this.filtro.update((f) => ({ ...f, status: status as StatusReserva | '' }));
+  }
+
+    protected mudarTipo(tipo: string): void {
+    this.filtro.update((f) => ({ ...f, tipo: tipo as TipoRecurso | '' }));
   }
 
   protected mudarRecurso(recursoId: string): void {
