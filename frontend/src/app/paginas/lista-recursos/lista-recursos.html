@@ -51,6 +51,7 @@
           <td>{{ recurso.capacidade ?? '—' }}</td>
           <td>{{ recurso.ativo ? 'Ativo' : 'Inativo' }}</td>
           <td class="acoes">
+            <a [routerLink]="['/recursos', recurso.id, 'editar']" class="botao secundario">Editar</a>
             @if (recurso.ativo) {
               <button class="perigo" (click)="desativar(recurso)">Desativar</button>
             }
