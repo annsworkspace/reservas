@@ -69,14 +69,16 @@ class FiltrosTest {
         reservar(sala, depois.atTime(14, 0), depois.atTime(15, 0));
         reservaServico.cancelar(noite.id());
 
-        assertEquals(2, reservaServico.listar(amanha, null, null).size());   // 9h + a da noite
-        assertEquals(2, reservaServico.listar(depois, null, null).size());   // a da noite + 14h
-        assertEquals(1, reservaServico.listar(depois, StatusReserva.CONFIRMADA, null).size());
-        assertEquals(1, reservaServico.listar(null, StatusReserva.CANCELADA, null).size());
-        assertEquals(2, reservaServico.listar(null, null, sala).size());
-        assertEquals(3, reservaServico.listar(null, null, null).size());     // sem filtro = todas
+        assertEquals(2, reservaServico.listar(amanha, null, null, null).size());   // 9h + a da noite
+        assertEquals(2, reservaServico.listar(depois, null, null, null).size());   // a da noite + 14h
+        assertEquals(1, reservaServico.listar(depois, StatusReserva.CONFIRMADA, null, null).size());
+        assertEquals(1, reservaServico.listar(null, StatusReserva.CANCELADA, null, null).size());
+        assertEquals(2, reservaServico.listar(null, null, sala, null).size());
+        assertEquals(3, reservaServico.listar(null, null, null, null).size());     // sem filtro = todas
+        assertEquals(2, reservaServico.listar(null, null, null, TipoRecurso.SALA).size());        // as duas da sala
+        assertEquals(1, reservaServico.listar(null, null, null, TipoRecurso.EQUIPAMENTO).size()); // a do projetor (cancelada, mas sem filtro de status)
 
         // Ordenadas por dataInicio
-        assertEquals(amanha.atTime(9, 0), reservaServico.listar(null, null, null).get(0).dataInicio());
+        assertEquals(amanha.atTime(9, 0), reservaServico.listar(null, null, null, null).get(0).dataInicio());
     }
 }

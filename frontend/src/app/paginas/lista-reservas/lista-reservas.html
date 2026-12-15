@@ -18,6 +18,15 @@
     </select>
   </label>
 
+    <label>
+    Tipo
+    <select [value]="filtro().tipo" (change)="mudarTipo(seletorTipo.value)" #seletorTipo>
+      <option value="">Todos</option>
+      <option value="SALA">Sala</option>
+      <option value="EQUIPAMENTO">Equipamento</option>
+    </select>
+  </label>
+
   <label>
     Recurso
     <select (change)="mudarRecurso(seletorRecurso.value)" #seletorRecurso>
