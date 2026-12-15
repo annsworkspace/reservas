@@ -39,3 +39,46 @@ tr.cancelada td {
 .acoes {
   text-align: right;
 }
+
+
+/* Painel "mais usados este mês": um cartão em linha acima dos filtros */
+.painel-uso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2rem;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+  background: #fff;
+  border: 1px solid #e3e8ef;
+  border-radius: 6px;
+}
+
+.painel-uso h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.painel-uso ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.painel-uso strong {
+  margin-left: 0.4rem;
+  color: #1f3a5f;
+}
+
+.painel-uso .vazio {
+  margin: 0;
+  color: #6b7685;
+}
+
+/* margin-left: auto empurra o link para a direita do cartão */
+.painel-uso a {
+  margin-left: auto;
+  color: #1f3a5f;
+}

@@ -1,13 +1,19 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core'; // NOVO: computed
 import { RouterLink } from '@angular/router';
 import { Reserva, StatusReserva, TipoRecurso } from '../../modelos/modelos';
 import { mensagemDeErro } from '../../servicos/erros';
 import { RecursoServico } from '../../servicos/recurso-servico';
+import { RelatorioServico } from '../../servicos/relatorio-servico'; // NOVO
 import { FiltroReservas, ReservaServico } from '../../servicos/reserva-servico';
 
-
 const FILTRO_VAZIO: FiltroReservas = { data: '', status: '', recursoId: null, tipo: '' };
+
+// NOVO: mês atual no formato que o RelatorioServico espera: "2026-12"
+function mesAtual(): string {
+  const hoje = new Date();
+  return `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}`;
+}
 
 @Component({
   imports: [DatePipe, RouterLink],
@@ -28,6 +34,14 @@ export class ListaReservas {
   protected readonly erroAcao = signal<string | null>(null);
   protected readonly mensagemDeErro = mensagemDeErro;
 
+  // NOVO: painel "mais usados", mesmo endpoint da página de relatório, fixo no mês atual
+  protected readonly maisUsados = inject(RelatorioServico).maisUtilizados(signal(mesAtual()));
+
+  // NOVO: o ranking traz todos os recursos (até os com 0); o painel mostra só os 3 primeiros usados
+  protected readonly top3 = computed(() =>
+    this.maisUsados.value().filter((item) => item.totalReservas > 0).slice(0, 3),
+  );
+
   protected mudarData(data: string): void {
     this.filtro.update((f) => ({ ...f, data }));
   }
@@ -36,7 +50,7 @@ export class ListaReservas {
     this.filtro.update((f) => ({ ...f, status: status as StatusReserva | '' }));
   }
 
-    protected mudarTipo(tipo: string): void {
+  protected mudarTipo(tipo: string): void {
     this.filtro.update((f) => ({ ...f, tipo: tipo as TipoRecurso | '' }));
   }
 
@@ -54,7 +68,11 @@ export class ListaReservas {
     }
     this.erroAcao.set(null);
     this.servico.cancelar(reserva.id).subscribe({
-      next: () => this.reservas.reload(),
+      // NOVO: recarrega o painel também, porque reserva cancelada deixa de contar
+      next: () => {
+        this.reservas.reload();
+        this.maisUsados.reload();
+      },
       error: (erro) => this.erroAcao.set(mensagemDeErro(erro)),
     });
   }
