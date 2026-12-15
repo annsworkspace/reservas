@@ -5,6 +5,7 @@ import com.reservas.backend.dto.RespostaReserva;
 import com.reservas.backend.entidade.Recurso;
 import com.reservas.backend.entidade.Reserva;
 import com.reservas.backend.entidade.StatusReserva;
+import com.reservas.backend.entidade.TipoRecurso;
 import com.reservas.backend.entidade.Usuario;
 import com.reservas.backend.excecao.ExcecaoConflito;
 import com.reservas.backend.excecao.ExcecaoNaoEncontrado;
@@ -68,7 +69,7 @@ public class ReservaServico {
 
     // Todos os filtros são opcionais: só os informados entram no WHERE
     @Transactional(readOnly = true)
-    public List<RespostaReserva> listar(LocalDate data, StatusReserva status, Long recursoId) {
+    public List<RespostaReserva> listar(LocalDate data, StatusReserva status, Long recursoId, TipoRecurso tipo) {
         Specification<Reserva> filtro = (raiz, consulta, cb) -> {
             List<Predicate> condicoes = new ArrayList<>();
             if (data != null) {
@@ -81,6 +82,10 @@ public class ReservaServico {
             }
             if (recursoId != null) {
                 condicoes.add(cb.equal(raiz.get("recurso").get("id"), recursoId));
+            }
+            if (tipo != null) {
+                // O tipo fica no recurso, então a condição passa pelo JOIN reserva -> recurso
+                condicoes.add(cb.equal(raiz.get("recurso").get("tipo"), tipo));
             }
             return cb.and(condicoes.toArray(new Predicate[0]));
         };

@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import com.reservas.backend.entidade.TipoRecurso;
 
 @RestController
 @RequestMapping("/api/reservas")
@@ -42,16 +43,17 @@ public class ReservaControlador {
         return servico.buscarPorId(id);
     }
 
+    @PatchMapping("/{id}/cancelar")
+    public RespostaReserva cancelar(@PathVariable Long id) {
+        return servico.cancelar(id);
+    }
+
     @GetMapping
     public List<RespostaReserva> listar(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate data,
             @RequestParam(required = false) StatusReserva status,
-            @RequestParam(required = false) Long recursoId) {
-        return servico.listar(data, status, recursoId);
-    }
-
-    @PatchMapping("/{id}/cancelar")
-    public RespostaReserva cancelar(@PathVariable Long id) {
-        return servico.cancelar(id);
+            @RequestParam(required = false) Long recursoId,
+            @RequestParam(required = false) TipoRecurso tipo) {
+        return servico.listar(data, status, recursoId, tipo);
     }
 }
