@@ -33,7 +33,7 @@ class ReservaServicoTest {
     @Autowired
     private RecursoServico recursoServico;
 
-    // Usuários não têm API de cadastro (vêm do seed.sql), então os testes gravam um direto
+    // Grava o usuário direto no banco: aqui o foco é a reserva, não o cadastro
     @Autowired
     private UsuarioRepositorio usuarioRepositorio;
 
@@ -47,13 +47,13 @@ class ReservaServicoTest {
     @BeforeEach
     void criarDados() {
         recursoId = recursoServico.criar(new RequisicaoRecurso("Sala Teste", TipoRecurso.SALA, 8)).id();
-        usuarioId = usuarioRepositorio.save(new Usuario("Ana Teste", "ana.teste@empresa.com", "TI")).getId();
+        usuarioId = usuarioRepositorio.save(new Usuario("Ana Teste", "ana.teste@empresa.com", "TI", "hash-de-teste")).getId();
     }
 
     // Auxiliar: reserva recursoId amanhã, de horaInicio até horaFim
     private RespostaReserva reservar(int horaInicio, int horaFim) {
         return reservaServico.criar(new RequisicaoReserva(
-            recursoId, usuarioId, amanha.withHour(horaInicio), amanha.withHour(horaFim), "Reunião de teste"));
+            recursoId, amanha.withHour(horaInicio), amanha.withHour(horaFim), "Reunião de teste"), usuarioId);
     }
 
     @Test
@@ -119,16 +119,16 @@ class ReservaServicoTest {
     @Test
     void rejeitaRecursoInexistente() {
         RequisicaoReserva requisicao = new RequisicaoReserva(
-            999_999L, usuarioId, amanha.withHour(14), amanha.withHour(16), null);
+            999_999L, amanha.withHour(14), amanha.withHour(16), null);
 
-        assertThrows(ExcecaoNaoEncontrado.class, () -> reservaServico.criar(requisicao));
+        assertThrows(ExcecaoNaoEncontrado.class, () -> reservaServico.criar(requisicao, usuarioId));
     }
 
     @Test
     void rejeitaUsuarioInexistente() {
         RequisicaoReserva requisicao = new RequisicaoReserva(
-            recursoId, 999_999L, amanha.withHour(14), amanha.withHour(16), null);
+            recursoId, amanha.withHour(14), amanha.withHour(16), null);
 
-        assertThrows(ExcecaoNaoEncontrado.class, () -> reservaServico.criar(requisicao));
+        assertThrows(ExcecaoNaoEncontrado.class, () -> reservaServico.criar(requisicao, 999_999L));
     }
 }

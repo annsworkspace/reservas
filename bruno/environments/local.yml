@@ -8,10 +8,11 @@ variables:
       type: number
       data: "1"
     description: ""
-  - name: usuarioId
-    value:
-      type: number
-      data: "1"
+  - name: email
+    value: ana.souza@empresa.com
+    description: ""
+  - name: senha
+    value: senha123
     description: ""
   - name: recursoInativoId
     value:

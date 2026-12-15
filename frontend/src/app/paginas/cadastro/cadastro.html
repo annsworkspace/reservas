@@ -1,0 +1,49 @@
+<form [formGroup]="formulario" (ngSubmit)="cadastrar()" class="cartao">
+  <h1>Criar conta</h1>
+
+  @if (erro(); as mensagem) {
+    <p class="erro">{{ mensagem }}</p>
+  }
+
+  <label>
+    Nome
+    <input type="text" formControlName="nome" maxlength="100" autocomplete="name" />
+    @if (mostrarErro('nome', 'required')) {
+      <span class="erro-campo">Informe seu nome.</span>
+    }
+  </label>
+
+  <label>
+    E-mail
+    <input type="email" formControlName="email" maxlength="120" autocomplete="username" />
+    @if (mostrarErro('email', 'required')) {
+      <span class="erro-campo">Informe seu e-mail.</span>
+    }
+    @if (mostrarErro('email', 'email')) {
+      <span class="erro-campo">E-mail inválido.</span>
+    }
+  </label>
+
+  <label>
+    Departamento
+    <input type="text" formControlName="departamento" maxlength="80" />
+    @if (mostrarErro('departamento', 'required')) {
+      <span class="erro-campo">Informe seu departamento.</span>
+    }
+  </label>
+
+  <label>
+    Senha <small>(mínimo 8 caracteres)</small>
+    <input type="password" formControlName="senha" maxlength="72" autocomplete="new-password" />
+    @if (mostrarErro('senha', 'required')) {
+      <span class="erro-campo">Crie uma senha.</span>
+    }
+    @if (mostrarErro('senha', 'minlength')) {
+      <span class="erro-campo">A senha precisa ter pelo menos 8 caracteres.</span>
+    }
+  </label>
+
+  <button type="submit" [disabled]="enviando()">{{ enviando() ? 'Criando...' : 'Criar conta' }}</button>
+
+  <p class="rodape">Já tem conta? <a routerLink="/entrar">Entrar</a></p>
+</form>

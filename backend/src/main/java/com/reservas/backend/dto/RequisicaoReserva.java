@@ -8,7 +8,6 @@ import java.time.LocalDateTime;
 
 public record RequisicaoReserva(
     @NotNull Long recursoId,
-    @NotNull Long usuarioId,
     @NotNull @Future LocalDateTime dataInicio,
     @NotNull LocalDateTime dataFim,
     @Size(max = 255) String observacao

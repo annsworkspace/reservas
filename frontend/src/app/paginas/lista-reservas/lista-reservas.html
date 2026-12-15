@@ -64,6 +64,11 @@
     </select>
   </label>
 
+  <label>
+    <input type="checkbox" [checked]="soMinhas()" (change)="soMinhas.set(caixaMinhas.checked)" #caixaMinhas />
+    Só minhas
+  </label>
+
   <button class="secundario" (click)="limparFiltros()">Limpar filtros</button>
 </div>
 
@@ -89,7 +94,7 @@
       </tr>
     </thead>
     <tbody>
-      @for (reserva of reservas.value(); track reserva.id) {
+      @for (reserva of reservasVisiveis(); track reserva.id) {
         <tr [class.cancelada]="reserva.status === 'CANCELADA'">
           <td>
             {{ reserva.recursoNome }}
@@ -97,6 +102,9 @@
           </td>
           <td>
             {{ reserva.usuarioNome }}
+            @if (reserva.usuarioId === usuario()?.id) {
+              <span class="etiqueta voce">você</span>
+            }
             <small>{{ reserva.usuarioDepartamento }}</small>
           </td>
           <td>{{ reserva.dataInicio | date: 'dd/MM/yyyy HH:mm' }}</td>

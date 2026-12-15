@@ -1,5 +1,9 @@
 <h1>Nova reserva</h1>
 
+@if (usuario(); as eu) {
+  <p class="quem">Reservando como <strong>{{ eu.nome }}</strong> ({{ eu.departamento }})</p>
+}
+
 @if (erroEnvio(); as erro) {
   <p class="erro">{{ erro }}</p>
 }
@@ -23,18 +27,6 @@
     }
   </label>
 
-  <label>
-    Usuário
-    <select formControlName="usuarioId">
-      <option value="" disabled>Selecione...</option>
-      @for (usuario of usuarios.value(); track usuario.id) {
-        <option [value]="usuario.id">{{ usuario.nome }} — {{ usuario.departamento }}</option>
-      }
-    </select>
-    @if (mostrarErro('usuarioId', 'required')) {
-      <span class="erro-campo">Escolha quem está reservando.</span>
-    }
-  </label>
 
   <div class="linha">
     <label>

@@ -33,28 +33,28 @@ class ValidacaoRequisicaoReservaTest {
 
     @Test
     void aceitaRequisicaoValida() {
-        RequisicaoReserva requisicao = new RequisicaoReserva(1L, 1L, amanha.withHour(14), amanha.withHour(16), "Reunião");
+        RequisicaoReserva requisicao = new RequisicaoReserva(1L, amanha.withHour(14), amanha.withHour(16), "Reunião");
 
         assertTrue(camposComErro(requisicao).isEmpty());
     }
 
     @Test
     void aceitaSemObservacao() {
-        RequisicaoReserva requisicao = new RequisicaoReserva(1L, 1L, amanha.withHour(14), amanha.withHour(16), null);
+        RequisicaoReserva requisicao = new RequisicaoReserva(1L, amanha.withHour(14), amanha.withHour(16), null);
 
         assertTrue(camposComErro(requisicao).isEmpty());
     }
 
     @Test
     void rejeitaDataFimAntesDaDataInicio() {
-        RequisicaoReserva requisicao = new RequisicaoReserva(1L, 1L, amanha.withHour(16), amanha.withHour(14), null);
+        RequisicaoReserva requisicao = new RequisicaoReserva(1L, amanha.withHour(16), amanha.withHour(14), null);
 
         assertEquals(Set.of("periodoValido"), camposComErro(requisicao));
     }
 
     @Test
     void rejeitaDataFimIgualADataInicio() {
-        RequisicaoReserva requisicao = new RequisicaoReserva(1L, 1L, amanha.withHour(14), amanha.withHour(14), null);
+        RequisicaoReserva requisicao = new RequisicaoReserva(1L, amanha.withHour(14), amanha.withHour(14), null);
 
         assertEquals(Set.of("periodoValido"), camposComErro(requisicao));
     }
@@ -62,7 +62,7 @@ class ValidacaoRequisicaoReservaTest {
     @Test
     void rejeitaDataInicioNoPassado() {
         LocalDateTime ontem = LocalDateTime.now().minusDays(1);
-        RequisicaoReserva requisicao = new RequisicaoReserva(1L, 1L, ontem, ontem.plusHours(1), null);
+        RequisicaoReserva requisicao = new RequisicaoReserva(1L, ontem, ontem.plusHours(1), null);
 
         assertEquals(Set.of("dataInicio"), camposComErro(requisicao));
     }
@@ -70,15 +70,15 @@ class ValidacaoRequisicaoReservaTest {
     @Test
     void rejeitaObservacaoLongaDemais() {
         RequisicaoReserva requisicao = new RequisicaoReserva(
-            1L, 1L, amanha.withHour(14), amanha.withHour(16), "x".repeat(256));
+            1L, amanha.withHour(14), amanha.withHour(16), "x".repeat(256));
 
         assertEquals(Set.of("observacao"), camposComErro(requisicao));
     }
 
     @Test
     void rejeitaCamposObrigatoriosVazios() {
-        RequisicaoReserva requisicao = new RequisicaoReserva(null, null, null, null, null);
+        RequisicaoReserva requisicao = new RequisicaoReserva(null, null, null, null);
 
-        assertEquals(Set.of("recursoId", "usuarioId", "dataInicio", "dataFim"), camposComErro(requisicao));
+        assertEquals(Set.of("recursoId", "dataInicio", "dataFim"), camposComErro(requisicao));
     }
 }

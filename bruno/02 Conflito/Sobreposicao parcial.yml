@@ -11,7 +11,6 @@ http:
     data: |-
       {
         "recursoId": {{recursoId}},
-        "usuarioId": 2,
         "dataInicio": "{{dia}}T15:00:00",
         "dataFim": "{{dia}}T17:00:00",
         "observacao": "Sobrepõe a segunda metade"

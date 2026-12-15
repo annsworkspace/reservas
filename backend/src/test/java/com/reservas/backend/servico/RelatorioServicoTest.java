@@ -37,12 +37,12 @@ class RelatorioServicoTest {
         salaA = recursoServico.criar(new RequisicaoRecurso("Sala A", TipoRecurso.SALA, 8)).id();
         salaB = recursoServico.criar(new RequisicaoRecurso("Sala B", TipoRecurso.SALA, 4)).id();
         projetor = recursoServico.criar(new RequisicaoRecurso("Projetor", TipoRecurso.EQUIPAMENTO, null)).id();
-        usuario = usuarioRepositorio.save(new Usuario("Ana", "ana.r@empresa.com", "TI")).getId();
+        usuario = usuarioRepositorio.save(new Usuario("Ana", "ana.r@empresa.com", "TI", "hash-de-teste")).getId();
     }
 
     private Long reservar(Long recurso, LocalDate dia, int hora) {
         return reservaServico.criar(new RequisicaoReserva(
-            recurso, usuario, dia.atTime(hora, 0), dia.atTime(hora + 1, 0), null)).id();
+            recurso, dia.atTime(hora, 0), dia.atTime(hora + 1, 0), null), usuario).id();
     }
 
     @Test

@@ -5,7 +5,8 @@ CREATE TABLE usuarios (
     id BIGSERIAL PRIMARY KEY,
     nome VARCHAR(100) NOT NULL,
     email VARCHAR(120) UNIQUE NOT NULL,
-    departamento VARCHAR(80) NOT NULL
+    departamento VARCHAR(80) NOT NULL,
+    senha_hash VARCHAR(100) NOT NULL  -- hash BCrypt, nunca a senha em si
 );
 
 CREATE TABLE recursos (

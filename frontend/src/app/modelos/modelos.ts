@@ -39,9 +39,16 @@ export interface Reserva {
   status: StatusReserva;
 }
 
+export interface RequisicaoCadastro {
+  nome: string;
+  email: string;
+  departamento: string;
+  senha: string;
+}
+
+// Não tem usuarioId: quem reserva é sempre quem está logado
 export interface RequisicaoReserva {
   recursoId: number;
-  usuarioId: number;
   dataInicio: string;
   dataFim: string;
   observacao: string | null;
