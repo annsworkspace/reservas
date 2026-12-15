@@ -3,6 +3,31 @@
   <a routerLink="/reservas/nova" class="botao">Nova reserva</a>
 </div>
 
+
+<section class="painel-uso">
+  <h2>Mais usados este mês</h2>
+
+  @if (maisUsados.error()) {
+    <p class="vazio">Não foi possível carregar o ranking.</p>
+  } @else if (maisUsados.isLoading()) {
+    <p class="vazio">Carregando...</p>
+  } @else if (top3().length === 0) {
+    <p class="vazio">Nenhuma reserva confirmada neste mês.</p>
+  } @else {
+    <ol>
+      @for (item of top3(); track item.recursoId) {
+        <li>
+          <span>{{ item.recursoNome }}</span>
+          <strong>{{ item.totalReservas }}</strong>
+        </li>
+      }
+    </ol>
+  }
+
+  <a routerLink="/relatorio">Ver relatório completo</a>
+</section>
+
+
 <div class="filtros">
   <label>
     Dia
