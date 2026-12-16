@@ -5,6 +5,7 @@ import { FormularioRecurso } from './paginas/formulario-recurso/formulario-recur
 import { ListaRecursos } from './paginas/lista-recursos/lista-recursos';
 import { ListaReservas } from './paginas/lista-reservas/lista-reservas';
 import { NovaReserva } from './paginas/nova-reserva/nova-reserva';
+import { Painel } from './paginas/painel/painel';
 import { RelatorioMensal } from './paginas/relatorio-mensal/relatorio-mensal';
 import { exigeLogin, soDeslogado } from './servicos/guardas';
 
@@ -17,6 +18,7 @@ export const routes: Routes = [
     canActivateChild: [exigeLogin],
     children: [
       { path: '', redirectTo: 'reservas', pathMatch: 'full' },
+      { path: 'painel', component: Painel, title: 'Meu painel' },
       { path: 'reservas', component: ListaReservas, title: 'Reservas' },
       { path: 'reservas/nova', component: NovaReserva, title: 'Nova reserva' },
       { path: 'recursos', component: ListaRecursos, title: 'Recursos' },
