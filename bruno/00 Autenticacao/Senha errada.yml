@@ -1,0 +1,35 @@
+info:
+  name: Senha errada
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/autenticacao/entrar"
+  body:
+    type: json
+    data: |-
+      {
+        "email": "{{email}}",
+        "senha": "senha-errada"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("senha errada retorna 401", function () {
+          expect(res.status).to.equal(401);
+        });
+
+        test("devolve a mensagem de erro", function () {
+          expect(res.body.erro).to.be.a("string");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

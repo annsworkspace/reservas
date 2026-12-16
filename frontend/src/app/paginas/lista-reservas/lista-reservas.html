@@ -43,7 +43,7 @@
     </select>
   </label>
 
-    <label>
+  <label>
     Tipo
     <select [value]="filtro().tipo" (change)="mudarTipo(seletorTipo.value)" #seletorTipo>
       <option value="">Todos</option>
@@ -116,7 +116,8 @@
             </span>
           </td>
           <td class="acoes">
-            @if (reserva.status === 'CONFIRMADA') {
+            <!-- Só quem fez a reserva ou um administrador vê o botão Cancelar -->
+            @if (reserva.status === 'CONFIRMADA' && (reserva.usuarioId === usuario()?.id || usuario()?.administrador)) {
               <button class="perigo" (click)="cancelar(reserva)">Cancelar</button>
             }
           </td>

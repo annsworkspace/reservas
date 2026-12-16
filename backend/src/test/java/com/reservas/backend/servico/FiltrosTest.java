@@ -67,7 +67,7 @@ class FiltrosTest {
         reservar(sala, amanha.atTime(9, 0), amanha.atTime(10, 0));
         RespostaReserva noite = reservar(projetor, amanha.atTime(23, 0), depois.atTime(1, 0)); // cruza a meia-noite
         reservar(sala, depois.atTime(14, 0), depois.atTime(15, 0));
-        reservaServico.cancelar(noite.id());
+        reservaServico.cancelar(noite.id(), "ana.f@empresa.com");
 
         assertEquals(2, reservaServico.listar(amanha, null, null, null).size());   // 9h + a da noite
         assertEquals(2, reservaServico.listar(depois, null, null, null).size());   // a da noite + 14h

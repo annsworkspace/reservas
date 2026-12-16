@@ -1,0 +1,84 @@
+<h1>Meu painel</h1>
+
+<div class="abas" role="tablist">
+  <button role="tab" [class.ativa]="aba() === 'historico'" [attr.aria-selected]="aba() === 'historico'" (click)="aba.set('historico')">
+    Minhas reservas passadas
+  </button>
+  <button role="tab" [class.ativa]="aba() === 'calendario'" [attr.aria-selected]="aba() === 'calendario'" (click)="aba.set('calendario')">
+    Calendário
+  </button>
+</div>
+
+@if (reservas.error()) {
+  <p class="erro">{{ mensagemDeErro(reservas.error()) }}</p>
+} @else if (reservas.isLoading()) {
+  <p>Carregando...</p>
+} @else if (aba() === 'historico') {
+  <!-- Aba 1: reservas que já terminaram, só de quem está logado -->
+  <table>
+    <thead>
+      <tr>
+        <th>Recurso</th>
+        <th>Início</th>
+        <th>Fim</th>
+        <th>Observação</th>
+        <th>Situação</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (reserva of historico(); track reserva.id) {
+        <tr [class.cancelada]="reserva.status === 'CANCELADA'">
+          <td>
+            {{ reserva.recursoNome }}
+            <small>{{ reserva.recursoTipo === 'SALA' ? 'Sala' : 'Equipamento' }}</small>
+          </td>
+          <td>{{ reserva.dataInicio | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td>{{ reserva.dataFim | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td>{{ reserva.observacao ?? '—' }}</td>
+          <td>
+            <span class="etiqueta" [class.confirmada]="reserva.status === 'CONFIRMADA'">
+              {{ reserva.status === 'CONFIRMADA' ? 'Realizada' : 'Cancelada' }}
+            </span>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5">Você ainda não tem reservas passadas.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+} @else {
+  <!-- Aba 2: calendário do mês com as reservas confirmadas de todos -->
+  <div class="navegacao-mes">
+    <button class="secundario" (click)="mudarMes(-1)" aria-label="Mês anterior">‹</button>
+    <h2>{{ tituloDoMes() }}</h2>
+    <button class="secundario" (click)="mudarMes(1)" aria-label="Próximo mês">›</button>
+    <button class="secundario" (click)="irParaHoje()">Hoje</button>
+    <span class="legenda"><span class="amostra minha"></span> suas reservas</span>
+  </div>
+
+  <div class="calendario">
+    @for (nome of diasDaSemana; track nome) {
+      <div class="dia-da-semana">{{ nome }}</div>
+    }
+
+    @for (semana of semanas(); track semana[0].chave) {
+      @for (dia of semana; track dia.chave) {
+        <div class="dia" [class.fora-do-mes]="!dia.doMesMostrado" [class.hoje]="dia.hoje">
+          <span class="numero">{{ dia.numero }}</span>
+          @for (reserva of dia.reservas; track reserva.id) {
+            <div
+              class="reserva"
+              [class.minha]="reserva.usuarioId === usuario()?.id"
+              [title]="reserva.recursoNome + ' — ' + reserva.usuarioNome + ' (' + (reserva.dataInicio | date: 'HH:mm') + ' às ' + (reserva.dataFim | date: 'HH:mm') + ')'"
+            >
+              <strong>{{ reserva.dataInicio | date: 'HH:mm' }}</strong> {{ reserva.recursoNome }}
+              <small>{{ reserva.usuarioNome }}</small>
+            </div>
+          }
+        </div>
+      }
+    }
+  </div>
+}

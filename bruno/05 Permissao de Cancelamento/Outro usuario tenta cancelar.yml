@@ -1,0 +1,28 @@
+info:
+  name: Outro usuario tenta cancelar
+  type: http
+  seq: 5
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/api/reservas/{{reservaDoDonoId}}/cancelar"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("retorna 403 Forbidden", function () {
+          expect(res.status).to.equal(403);
+        });
+
+        test("explica o motivo", function () {
+          expect(res.body.erro).to.equal("Só quem fez a reserva ou um administrador pode cancelá-la");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

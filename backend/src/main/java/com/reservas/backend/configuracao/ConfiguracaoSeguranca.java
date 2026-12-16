@@ -33,7 +33,7 @@ public class ConfiguracaoSeguranca {
             // CSRF desligado porque o cookie de sessão é SameSite=Strict (ver application.properties):
             // o navegador não manda o cookie em requisições que venham de outros sites
             .csrf(csrf -> csrf.disable())
-            .cors(Customizer.withDefaults())
+            .cors(cors -> cors.configurationSource(configuracaoCors()))
             .authorizeHttpRequests(regras -> regras
                 .requestMatchers("/api/autenticacao/cadastro", "/api/autenticacao/entrar").permitAll()
                 .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
@@ -74,7 +74,7 @@ public class ConfiguracaoSeguranca {
     @Bean
     public CorsConfigurationSource configuracaoCors() {
         CorsConfiguration cors = new CorsConfiguration();
-        cors.setAllowedOrigins(List.of("http://localhost:4200"));
+        cors.setAllowedOrigins(List.of("http://localhost:4200", "http://127.0.0.1:4200"));
         cors.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         cors.setAllowedHeaders(List.of("*"));
         cors.setExposedHeaders(List.of("Location"));

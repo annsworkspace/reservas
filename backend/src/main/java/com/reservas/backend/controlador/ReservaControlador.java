@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import org.springframework.security.core.Authentication;
 
 @RestController
 @RequestMapping("/api/reservas")
@@ -51,8 +52,8 @@ public class ReservaControlador {
     }
 
     @PatchMapping("/{id}/cancelar")
-    public RespostaReserva cancelar(@PathVariable Long id) {
-        return servico.cancelar(id);
+    public RespostaReserva cancelar(@PathVariable Long id, Authentication autenticacao) {
+        return servico.cancelar(id, autenticacao.getName()); // getName() é o e-mail de quem está logado
     }
 
     @GetMapping
@@ -63,4 +64,5 @@ public class ReservaControlador {
             @RequestParam(required = false) TipoRecurso tipo) {
         return servico.listar(data, status, recursoId, tipo);
     }
+
 }

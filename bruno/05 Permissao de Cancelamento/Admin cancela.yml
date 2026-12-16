@@ -1,0 +1,26 @@
+info:
+  name: Admin cancela
+  type: http
+  seq: 7
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/api/reservas/{{reservaDoDonoId}}/cancelar"
+  body:
+    type: json
+    data: |-
+      test("retorna 200 OK", function () {
+        expect(res.status).to.equal(200);
+      });
+
+      test("status muda para CANCELADA", function () {
+        expect(res.body.status).to.equal("CANCELADA");
+      });
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

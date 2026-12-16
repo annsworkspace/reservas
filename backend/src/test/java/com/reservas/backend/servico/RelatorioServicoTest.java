@@ -52,7 +52,7 @@ class RelatorioServicoTest {
         reservar(salaB, mes.atDay(6), 9);
         reservar(salaA, mes.atDay(5), 9);
         Long cancelada = reservar(projetor, mes.atDay(7), 9);
-        reservaServico.cancelar(cancelada);                // cancelada: não conta
+        reservaServico.cancelar(cancelada, "ana.r@empresa.com"); // cancelada: não conta
         reservar(projetor, mes.plusMonths(1).atDay(1), 9); // outro mês: não conta
 
         List<RespostaUsoRecurso> ranking = relatorioServico.maisUtilizados(mes.getMonthValue(), mes.getYear());

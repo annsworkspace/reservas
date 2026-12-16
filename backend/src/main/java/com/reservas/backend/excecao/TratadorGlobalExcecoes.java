@@ -68,6 +68,12 @@ public class TratadorGlobalExcecoes {
         return erro(HttpStatus.UNAUTHORIZED, "E-mail ou senha inválidos");
     }
 
+        // 403: tentou cancelar a reserva de outra pessoa sem ser administrador
+    @ExceptionHandler(ExcecaoProibido.class)
+    public ResponseEntity<Map<String, String>> proibido(ExcecaoProibido excecao) {
+        return erro(HttpStatus.FORBIDDEN, excecao.getMessage());
+    }
+
     private ResponseEntity<Map<String, String>> erro(HttpStatus status, String mensagem) {
         return ResponseEntity.status(status).body(Map.of("erro", mensagem));
     }

@@ -1,0 +1,39 @@
+info:
+  name: Cadastro
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/autenticacao/cadastro"
+  body:
+    type: json
+    data: |-
+      {
+        "nome": "Usuária de Teste",
+        "email": "{{emailNovo}}",
+        "departamento": "TI",
+        "senha": "senha123"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: before-request
+      code: bru.setVar("emailNovo", "teste" + Date.now() + "@empresa.com");
+    - type: tests
+      code: |-
+        test("retorna 201 Created", function () {
+          expect(res.status).to.equal(201);
+        });
+
+        test("devolve o usuário criado", function () {
+          expect(res.body.email).to.equal(bru.getVar("emailNovo"));
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

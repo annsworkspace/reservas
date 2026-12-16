@@ -6,7 +6,8 @@ CREATE TABLE usuarios (
     nome VARCHAR(100) NOT NULL,
     email VARCHAR(120) UNIQUE NOT NULL,
     departamento VARCHAR(80) NOT NULL,
-    senha_hash VARCHAR(100) NOT NULL  -- hash BCrypt, nunca a senha em si
+    senha_hash VARCHAR(100) NOT NULL,  -- hash BCrypt, nunca a senha em si
+    administrador BOOLEAN NOT NULL DEFAULT FALSE  -- pode cancelar reservas de qualquer pessoa
 );
 
 CREATE TABLE recursos (

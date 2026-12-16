@@ -94,7 +94,7 @@ class ReservaServicoTest {
     @Test
     void reservaCanceladaLiberaOHorario() {
         RespostaReserva reserva = reservar(14, 16);
-        RespostaReserva cancelada = reservaServico.cancelar(reserva.id());
+        RespostaReserva cancelada = reservaServico.cancelar(reserva.id(), "ana.teste@empresa.com");
 
         assertEquals(StatusReserva.CANCELADA, cancelada.status());
         assertDoesNotThrow(() -> reservar(14, 16));
@@ -103,9 +103,9 @@ class ReservaServicoTest {
     @Test
     void naoCancelaDuasVezes() {
         RespostaReserva reserva = reservar(14, 16);
-        reservaServico.cancelar(reserva.id());
+        reservaServico.cancelar(reserva.id(), "ana.teste@empresa.com");
 
-        assertThrows(ExcecaoConflito.class, () -> reservaServico.cancelar(reserva.id()));
+        assertThrows(ExcecaoConflito.class, () -> reservaServico.cancelar(reserva.id(), "ana.teste@empresa.com"));
     }
 
     @Test
