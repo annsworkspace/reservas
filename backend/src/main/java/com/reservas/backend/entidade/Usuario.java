@@ -28,6 +28,10 @@ public class Usuario {
     @Column(name = "senha_hash", nullable = false, length = 100)
     private String senhaHash;
 
+    // Administrador pode cancelar a reserva de qualquer pessoa
+    @Column(nullable = false)
+    private boolean administrador;
+
     protected Usuario() {}
 
     public Usuario(String nome, String email, String departamento, String senhaHash) {
@@ -42,4 +46,5 @@ public class Usuario {
     public String getEmail() { return email; }
     public String getDepartamento() { return departamento; }
     public String getSenhaHash() { return senhaHash; }
+    public boolean isAdministrador() { return administrador; }
 }

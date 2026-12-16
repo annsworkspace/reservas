@@ -23,6 +23,7 @@ export interface Usuario {
   nome: string;
   email: string;
   departamento: string;
+  administrador: boolean;
 }
 
 export interface Reserva {

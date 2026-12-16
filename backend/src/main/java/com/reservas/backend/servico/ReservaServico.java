@@ -9,6 +9,7 @@ import com.reservas.backend.entidade.TipoRecurso;
 import com.reservas.backend.entidade.Usuario;
 import com.reservas.backend.excecao.ExcecaoConflito;
 import com.reservas.backend.excecao.ExcecaoNaoEncontrado;
+import com.reservas.backend.excecao.ExcecaoProibido;
 import com.reservas.backend.excecao.ExcecaoRegraNegocio;
 import com.reservas.backend.repositorio.RecursoRepositorio;
 import com.reservas.backend.repositorio.ReservaRepositorio;
@@ -93,8 +94,17 @@ public class ReservaServico {
             .map(this::paraResposta).toList();
     }
 
-    public RespostaReserva cancelar(Long id) {
+    // Só quem fez a reserva ou um administrador pode cancelar
+    public RespostaReserva cancelar(Long id, String emailDeQuemCancela) {
         Reserva reserva = buscarReserva(id);
+        Usuario quemCancela = usuarioRepositorio.buscarPorEmail(emailDeQuemCancela)
+            .orElseThrow(() -> new ExcecaoNaoEncontrado("Usuário não encontrado"));
+
+        boolean ehDono = reserva.getUsuario().getId().equals(quemCancela.getId());
+        if (!ehDono && !quemCancela.isAdministrador()) {
+            throw new ExcecaoProibido("Só quem fez a reserva ou um administrador pode cancelá-la");
+        }
+
         if (reserva.getStatus() == StatusReserva.CANCELADA) {
             throw new ExcecaoConflito("Reserva " + id + " já está cancelada");
         }

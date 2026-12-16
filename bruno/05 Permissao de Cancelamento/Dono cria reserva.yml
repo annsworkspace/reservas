@@ -1,0 +1,46 @@
+info:
+  name: Dono cria reserva
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/reservas"
+  body:
+    type: json
+    data: |-
+      {
+        "recursoId": {{recursoId}},
+        "dataInicio": "{{dia}}T09:00:00",
+        "dataFim": "{{dia}}T10:00:00",
+        "observacao": "Reserva para testar permissão de cancelamento"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        const d = new Date();
+        d.setDate(d.getDate() + 30 + Math.floor(Math.random() * 300));
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        bru.setVar("dia", `${d.getFullYear()}-${mm}-${dd}`);
+    - type: after-response
+      code: bru.setVar("reservaDoDonoId", res.body.id);
+    - type: tests
+      code: |-
+        test("retorna 201 Created", function () {
+          expect(res.status).to.equal(201);
+        });
+
+        test("a reserva é do dono", function () {
+          expect(res.body.status).to.equal("CONFIRMADA");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

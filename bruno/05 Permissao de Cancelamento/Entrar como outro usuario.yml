@@ -1,0 +1,35 @@
+info:
+  name: Entrar como outro usuario
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/autenticacao/entrar"
+  body:
+    type: json
+    data: |-
+      {
+        "email": "{{emailOutroUsuario}}",
+        "senha": "{{senha}}"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("retorna 200 OK", function () {
+          expect(res.status).to.equal(200);
+        });
+
+        test("logou como o outro usuário", function () {
+          expect(res.body.email).to.equal(bru.getVar("emailOutroUsuario"));
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -44,6 +44,6 @@ public class UsuarioServico {
     }
 
     private RespostaUsuario paraResposta(Usuario u) {
-        return new RespostaUsuario(u.getId(), u.getNome(), u.getEmail(), u.getDepartamento());
+        return new RespostaUsuario(u.getId(), u.getNome(), u.getEmail(), u.getDepartamento(), u.isAdministrador());
     }
 }

@@ -1,0 +1,39 @@
+info:
+  name: Cadastrar outro usuario
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/autenticacao/cadastro"
+  body:
+    type: json
+    data: |-
+      {
+        "nome": "Outro Usuário",
+        "email": "{{emailOutroUsuario}}",
+        "departamento": "Teste",
+        "senha": "{{senha}}"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: before-request
+      code: bru.setVar("emailOutroUsuario", "outro" + Date.now() + "@empresa.com");
+    - type: tests
+      code: |-
+        test("retorna 201 Created", function () {
+          expect(res.status).to.equal(201);
+        });
+
+        test("conta nova não é administradora", function () {
+          expect(res.body.administrador).to.equal(false);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
