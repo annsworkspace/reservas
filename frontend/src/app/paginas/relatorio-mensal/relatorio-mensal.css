@@ -1,21 +1,68 @@
+/* Mesmo estilo de Meu painel e Recursos (imagem de fundo fosca, conteúdo
+   levemente transparente), mas com o cabeçalho padrão do pato e as cores
+   azuis dele. */
+
+/* A imagem do estúdio cobre a tela inteira, atrás de tudo. Começa no topo
+   (por trás do cabeçalho) para aparecer nos cantos arredondados dele. */
+:host::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: #8ea3bd url('/relatorio.webp') center / cover no-repeat;
+}
+
+/* Camada fosca por cima da imagem: desfoca um pouco e clareia de leve */
+:host::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  backdrop-filter: blur(4px);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* Título legível por cima da imagem */
+h1 {
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.9), 0 0 2px #fff;
+}
+
+/* Seletor de mês numa pílula levemente transparente */
 .seletor-mes {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  padding: 0.3rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 2px 6px rgba(31, 58, 95, 0.18);
 }
 
-.seletor-mes button {
+.seletor-mes input {
+  border: none;
+  border-radius: 999px;
   padding: 0.3rem 0.7rem;
+  color: #1f3a5f;
+  background: #e8eff7;
+}
+
+/* Setas ‹ › como botõezinhos redondos */
+.seletor-mes button {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
   font-size: 1.1rem;
   line-height: 1;
 }
 
+/* Cartão do ranking levemente transparente para o estúdio aparecer por trás */
 .cartao {
   max-width: 760px;
   padding: 1.5rem;
-  background: #fff;
-  border-radius: 6px;
-  border: 1px solid #e3e8ef;
+  background: rgba(255, 255, 255, 0.82);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 8px 24px rgba(31, 58, 95, 0.2);
 }
 
 .resumo {
@@ -67,7 +114,7 @@
   display: block;
   height: 100%;
   min-width: 4px;
-  background: #257de0;
+  background: #be8a8a;
   border-radius: 0 4px 4px 0; /* ponta arredondada, base reta */
 }
 

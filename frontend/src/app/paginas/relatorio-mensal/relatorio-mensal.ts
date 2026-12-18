@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { UsoRecurso } from '../../modelos/modelos';
-import { mensagemDeErro } from '../../servicos/erros';
-import { RelatorioServico } from '../../servicos/relatorio-servico';
+import { mensagemDeErro } from '../../services/erros';
+import { RelatorioServico } from '../../services/relatorio-servico';
 
 // "2026-12" a partir de uma data
 function paraMesAno(data: Date): string {

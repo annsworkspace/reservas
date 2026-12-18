@@ -1,12 +1,70 @@
+/* O cartão fica à direita, centralizado na altura. A margem negativa anula
+   o espaçamento de 2rem do .conteudo, e a altura é exatamente a da janela
+   menos o cabeçalho: nem a página nem o cartão rolam. */
+.tela {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin: -2rem 0;
+  height: calc(100vh - var(--altura-cabecalho));
+  overflow: hidden;
+}
+
+/* A imagem cobre a tela inteira, atrás de tudo. Começa no topo (por trás
+   do cabeçalho) para aparecer nos cantos arredondados dele. */
+.tela::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: #8fd3b4 url('/nova-reserva.webp') center / cover no-repeat;
+}
+
+/* Cartão flutuante com os campos */
 .cartao {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
-  max-width: 620px;
-  padding: 1.5rem;
+  width: 100%;
+  max-width: 420px;
+  padding: 1rem 1.5rem;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 12px 32px rgba(15, 40, 30, 0.3);
+}
+
+.cartao h1 {
+  font-size: 1.2rem;
+  margin-bottom: 0.75rem;
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+/* Início e fim lado a lado, encolhendo para caber no cartão */
+.cartao .linha {
+  gap: 0.75rem;
+}
+
+.cartao .linha input {
+  width: 100%;
+  min-width: 0;
+}
+
+.cartao select,
+.cartao input,
+.cartao textarea {
   background: #fff;
-  border-radius: 6px;
-  border: 1px solid #e3e8ef;
+}
+
+/* Telas estreitas: cartão centralizado */
+@media (max-width: 800px) {
+  .tela {
+    justify-content: center;
+  }
 }
 
 label {
@@ -55,6 +113,6 @@ select.ng-invalid.ng-touched {
   gap: 0.75rem;
 }
 .quem {
-  margin: -0.75rem 0 1.25rem;
+  margin: -0.4rem 0 0.75rem;
   color: #4a5563;
 }

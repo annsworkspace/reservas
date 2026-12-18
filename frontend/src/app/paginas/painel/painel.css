@@ -1,23 +1,79 @@
-/* Abas no topo da página */
+/* A imagem da sala cobre a tela inteira, atrás de tudo. Começa no topo
+   (por trás do cabeçalho) para aparecer nos cantos arredondados dele. */
+:host::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: #f0a35e url('/painel.jpg') center / cover no-repeat;
+}
+
+/* Camada fosca por cima da imagem: desfoca um pouco e clareia de leve.
+   backdrop-filter (em vez de filter na imagem) mantém as bordas retas. */
+:host::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  backdrop-filter: blur(4px);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* Título legível por cima da imagem */
+h1,
+.navegacao-mes h2 {
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.9), 0 0 2px #fff;
+}
+
+/* Tabela levemente transparente para a sala aparecer por trás */
+table {
+  background: rgba(255, 255, 255, 0.82);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+th {
+  background: rgba(255, 239, 222, 0.88);
+  color: #5a2e14;
+}
+
+/* Cores desta página, iguais às do banner laranja:
+   marrom #7a3b14 (textos e bordas), creme #fff6eb (pílulas)
+   e verde-azulado #2b8c8f (o que está selecionado). */
+
+/* Abas no topo da página: pílulas iguais às do menu do banner */
 .abas {
   display: flex;
-  gap: 0.25rem;
+  gap: 0.5rem;
   margin-bottom: 1.5rem;
-  border-bottom: 1px solid #d5dce6;
 }
 
 .abas button {
-  border: none;
-  border-bottom: 3px solid transparent;
-  border-radius: 0;
-  background: none;
-  color: #5b6675;
+  border-color: transparent;
+  background: rgba(255, 246, 235, 0.85);
+  color: #7a3b14;
+  box-shadow: 0 2px 6px rgba(122, 59, 20, 0.2);
+}
+
+.abas button:hover:not(.ativa) {
+  background: #fff6eb;
 }
 
 .abas button.ativa {
-  border-bottom-color: #1f3a5f;
-  color: #1f3a5f;
-  font-weight: 600;
+  background: #2b8c8f;
+  color: #fff;
+}
+
+/* Botões ‹ › e Hoje do calendário, também levemente transparentes */
+.navegacao-mes button.secundario {
+  border-color: #7a3b14;
+  background: rgba(255, 246, 235, 0.85);
+  color: #7a3b14;
+  box-shadow: 0 2px 6px rgba(122, 59, 20, 0.2);
+}
+
+.navegacao-mes button.secundario:hover {
+  background: #ffe6cf;
 }
 
 /* ---------- Histórico (mesmo visual da lista de reservas) ---------- */
@@ -64,8 +120,11 @@ tr.cancelada td {
 
 .legenda {
   margin-left: auto;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
   font-size: 0.85rem;
-  color: #5b6675;
+  color: #3d4a5a;
+  background: rgba(255, 255, 255, 0.82);
 }
 
 .amostra {
@@ -81,13 +140,17 @@ tr.cancelada td {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 1px;
-  background: #e3e8ef; /* aparece entre os quadradinhos como linha da grade */
-  border: 1px solid #e3e8ef;
+  /* aparece entre os quadradinhos como linha da grade */
+  background: rgba(227, 232, 239, 0.6);
+  border: 1px solid rgba(227, 232, 239, 0.6);
+  border-radius: 8px;
+  overflow: hidden;
 }
 
+/* Quadradinhos levemente transparentes, como a tabela */
 .dia-da-semana {
   padding: 0.4rem;
-  background: #eef2f7;
+  background: rgba(255, 239, 222, 0.88);
   font-weight: 600;
   font-size: 0.85rem;
   text-align: center;
@@ -96,12 +159,12 @@ tr.cancelada td {
 .dia {
   min-height: 6.5rem;
   padding: 0.3rem;
-  background: #fff;
+  background: rgba(255, 255, 255, 0.82);
   overflow: hidden;
 }
 
 .dia.fora-do-mes {
-  background: #f7f9fb;
+  background: rgba(247, 249, 251, 0.65);
   color: #a7b0bc;
 }
 
@@ -115,7 +178,7 @@ tr.cancelada td {
 
 .dia.hoje .numero {
   border-radius: 999px;
-  background: #1f3a5f;
+  background: #2b8c8f;
   color: #fff;
 }
 
@@ -124,7 +187,7 @@ tr.cancelada td {
   padding: 0.15rem 0.35rem;
   border-left: 3px solid #8a94a3;
   border-radius: 3px;
-  background: #eef2f7;
+  background: #fff1e3;
   font-size: 0.75rem;
   line-height: 1.3;
   white-space: nowrap;
@@ -142,6 +205,6 @@ tr.cancelada td {
 /* Reservas de quem está logado ficam destacadas */
 .reserva.minha,
 .amostra.minha {
-  border-left-color: #1f3a5f;
-  background: #dbe7f5;
+  border-left-color: #2b8c8f;
+  background: #d6efef;
 }

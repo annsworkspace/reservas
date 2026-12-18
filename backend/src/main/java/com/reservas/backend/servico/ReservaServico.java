@@ -52,7 +52,7 @@ public class ReservaServico {
             throw new ExcecaoRegraNegocio("Recurso '" + recurso.getNome() + "' está inativo");
         }
 
-        long conflitos = reservaRepositorio.contarConflitos(
+        long conflitos = reservaRepositorio.contarConflitos( // reserva conflito
             recurso.getId(), requisicao.dataInicio(), requisicao.dataFim());
         if (conflitos > 0) {
             throw new ExcecaoConflito("Recurso '" + recurso.getNome() + "' já está reservado nesse período");

@@ -19,3 +19,6 @@ variables:
       type: number
       data: "5"
     description: ""
+  - name: emailAdmin
+    value: admin@admin.com
+    description: ""

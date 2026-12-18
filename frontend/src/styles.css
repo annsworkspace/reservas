@@ -1,3 +1,9 @@
+/* Altura do cabeçalho, usada também pelas páginas que ocupam a tela inteira
+   (ex.: Nova reserva) */
+:root {
+  --altura-cabecalho: 80px;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -14,30 +20,64 @@ h1 {
   margin: 0 0 1.5rem;
 }
 
-button {
+/* Botões em "pílula", combinando com o menu e os filtros do banner.
+   Principal: laranja do bico do pato. Secundário: branco com azul-marinho.
+   Perigo: vermelho clarinho. Todos sobem um pouquinho ao passar o mouse.
+   Vale também para links com cara de botão (a.botao). */
+button,
+a.botao {
+  display: inline-block;
   font: inherit;
+  font-weight: 600;
   cursor: pointer;
-  padding: 0.4rem 0.9rem;
-  border: 1px solid #1f3a5f;
-  border-radius: 4px;
-  background: #1f3a5f;
+  padding: 0.4rem 1.05rem;
+  border: 2px solid #f28c28;
+  border-radius: 999px;
+  background: #f28c28;
   color: #fff;
+  text-decoration: none;
+  box-shadow: 0 2px 6px rgba(31, 58, 95, 0.18);
+  transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
 }
 
-button.secundario {
+button:hover:not(:disabled),
+a.botao:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(31, 58, 95, 0.25);
+}
+
+button:active:not(:disabled),
+a.botao:active {
+  transform: translateY(0);
+  box-shadow: 0 1px 3px rgba(31, 58, 95, 0.2);
+}
+
+button.secundario,
+a.botao.secundario {
+  border-color: #1f3a5f;
   background: #fff;
   color: #1f3a5f;
 }
 
+button.secundario:hover:not(:disabled),
+a.botao.secundario:hover {
+  background: #e8eff7;
+}
+
 button.perigo {
-  border-color: #b3261e;
-  background: #fff;
+  border-color: #f4b8b3;
+  background: #fdecea;
   color: #b3261e;
+}
+
+button.perigo:hover:not(:disabled) {
+  border-color: #b3261e;
 }
 
 button:disabled {
   opacity: 0.5;
   cursor: default;
+  box-shadow: none;
 }
 
 select,
@@ -74,22 +114,6 @@ th {
   color: #b3261e;
 }
 
-
-/* Link com cara de botão (ex.: "Nova reserva", "Voltar") */
-a.botao {
-  display: inline-block;
-  padding: 0.4rem 0.9rem;
-  border: 1px solid #1f3a5f;
-  border-radius: 4px;
-  background: #1f3a5f;
-  color: #fff;
-  text-decoration: none;
-}
-
-a.botao.secundario {
-  background: #fff;
-  color: #1f3a5f;
-}
 
 /* Título da página com um botão à direita */
 .topo-pagina {

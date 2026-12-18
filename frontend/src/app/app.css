@@ -1,34 +1,61 @@
+/* Imagem de fundo centralizada; a cor de fundo imita o azul-acinzentado
+   da imagem para preencher as laterais em telas largas. A imagem é
+   desenhada com 140px de altura e presa embaixo: o cabeçalho tem só 80px,
+   então os 60px de céu de cima ficam cortados e a cabeça do pato encosta
+   no topo. */
 .cabecalho {
+  display: flex;
+  flex-direction: column;
+  /* A faixa com marca, menu e conta fica no meio da altura do banner */
+  justify-content: center;
+  padding: 0.5rem 2rem;
+  height: var(--altura-cabecalho);
+  box-sizing: border-box;
+  background: #a2b3c3 url('/cabecalho.jpg') center bottom / auto 140px no-repeat;
+  color: #1f3a5f;
+  /* Cantos de baixo arredondados, com uma sombrinha para destacar */
+  border-radius: 0 0 22px 22px;
+  box-shadow: 0 4px 12px rgba(31, 58, 95, 0.2);
+}
+
+.linha-topo {
   display: flex;
   align-items: center;
   gap: 2rem;
-  padding: 0 2rem;
-  height: 56px;
-  background: #1f3a5f;
-  color: #fff;
 }
 
 .marca {
-  font-weight: 600;
+  font-weight: 700;
   font-size: 1.1rem;
 }
 
+/* Menu em "pílulas" fofas */
 nav {
   display: flex;
-  gap: 1rem;
+  gap: 0.5rem;
 }
 
 nav a {
-  color: #cfdcec;
+  padding: 0.35rem 0.95rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #1f3a5f;
   text-decoration: none;
-  padding: 0.4rem 0.6rem;
-  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: 0 2px 6px rgba(31, 58, 95, 0.15);
+  transition: transform 0.15s, background 0.15s, box-shadow 0.15s;
 }
 
-nav a.ativo,
 nav a:hover {
+  background: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(31, 58, 95, 0.25);
+}
+
+nav a.ativo {
   color: #fff;
-  background: rgba(255, 255, 255, 0.12);
+  background: #1f3a5f;
 }
 
 .conteudo {
@@ -36,6 +63,7 @@ nav a:hover {
   margin: 0 auto;
   padding: 2rem;
 }
+
 /* Nome de quem está logado + botão Sair, encostados à direita */
 .conta {
   display: flex;
@@ -45,9 +73,51 @@ nav a:hover {
 }
 
 .conta small {
-  color: #cfdcec;
+  color: #3d5068;
 }
 
 .conta button {
-  padding: 0.25rem 0.75rem;
+  padding: 0.25rem 0.95rem;
+  font-size: 0.9rem;
+}
+
+/* ---------- Tema laranja (Meu painel e Recursos) ----------
+   Banner laranja da coelha, com as cores tiradas dele e das salas do fundo:
+   marrom para textos, creme para as pílulas e verde-azulado (a roupa dela)
+   para a página atual. A personagem ocupa a altura toda da imagem, então
+   aqui a imagem cabe inteira nos 80px (sem corte em cima). */
+.cabecalho.tema-laranja {
+  background: #e5955a url('/cabecalho-painel.webp') center / auto 100% no-repeat;
+  color: #5a2e14;
+  box-shadow: 0 4px 12px rgba(122, 59, 20, 0.25);
+}
+
+.tema-laranja nav a {
+  color: #7a3b14;
+  background: rgba(255, 246, 235, 0.75);
+  box-shadow: 0 2px 6px rgba(122, 59, 20, 0.2);
+}
+
+.tema-laranja nav a:hover {
+  background: #fff6eb;
+  box-shadow: 0 4px 10px rgba(122, 59, 20, 0.3);
+}
+
+.tema-laranja nav a.ativo {
+  color: #fff;
+  background: #2b8c8f;
+}
+
+.tema-laranja .conta small {
+  color: #7a3b14;
+}
+
+.tema-laranja .conta button {
+  border-color: #7a3b14;
+  color: #7a3b14;
+  background: #fff6eb;
+}
+
+.tema-laranja .conta button:hover {
+  background: #ffe6cf;
 }

@@ -13,7 +13,7 @@
     </select>
   </label>
 
-  <label>
+  <label class="alternar" [class.ligado]="filtro().incluirInativos">
     <input
       type="checkbox"
       [checked]="filtro().incluirInativos"
@@ -51,9 +51,12 @@
           <td>{{ recurso.capacidade ?? '—' }}</td>
           <td>{{ recurso.ativo ? 'Ativo' : 'Inativo' }}</td>
           <td class="acoes">
-            <a [routerLink]="['/recursos', recurso.id, 'editar']" class="botao secundario">Editar</a>
-            @if (recurso.ativo) {
-              <button class="perigo" (click)="desativar(recurso)">Desativar</button>
+            <!-- Só administrador vê os botões Editar e Desativar -->
+            @if (usuario()?.administrador) {
+              <a [routerLink]="['/recursos', recurso.id, 'editar']" class="botao secundario">Editar</a>
+              @if (recurso.ativo) {
+                <button class="perigo" (click)="desativar(recurso)">Desativar</button>
+              }
             }
           </td>
         </tr>

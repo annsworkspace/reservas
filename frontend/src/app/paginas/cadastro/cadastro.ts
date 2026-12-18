@@ -1,8 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { AutenticacaoServico } from '../../servicos/autenticacao-servico';
-import { mensagemDeErro } from '../../servicos/erros';
+import { AutenticacaoServico } from '../../services/autenticacao-servico';
+import { mensagemDeErro } from '../../services/erros';
 
 @Component({
   imports: [ReactiveFormsModule, RouterLink],
@@ -11,6 +11,7 @@ import { mensagemDeErro } from '../../servicos/erros';
   styleUrl: '../entrar/entrar.css',
   templateUrl: './cadastro.html',
 })
+
 export class Cadastro {
   private readonly autenticacao = inject(AutenticacaoServico);
   private readonly router = inject(Router);

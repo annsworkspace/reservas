@@ -7,10 +7,10 @@ import {
   Validators,
 } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { mensagemDeErro } from '../../servicos/erros';
-import { AutenticacaoServico } from '../../servicos/autenticacao-servico';
-import { RecursoServico } from '../../servicos/recurso-servico';
-import { ReservaServico } from '../../servicos/reserva-servico';
+import { mensagemDeErro } from '../../services/erros';
+import { AutenticacaoServico } from '../../services/autenticacao-servico';
+import { RecursoServico } from '../../services/recurso-servico';
+import { ReservaServico } from '../../services/reserva-servico';
 
 // Data e hora de agora no formato do <input type="datetime-local">: "2026-12-15T09:30"
 function agoraLocal(): string {

@@ -9,8 +9,8 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { Recurso, RequisicaoRecurso, TipoRecurso } from '../../modelos/modelos';
-import { mensagemDeErro } from '../../servicos/erros';
-import { RecursoServico } from '../../servicos/recurso-servico';
+import { mensagemDeErro } from '../../services/erros';
+import { RecursoServico } from '../../services/recurso-servico';
 
 // Capacidade é opcional, mas se vier tem que ser número inteiro (o backend usa Integer)
 function inteiro(controle: AbstractControl<number | null>): ValidationErrors | null {
