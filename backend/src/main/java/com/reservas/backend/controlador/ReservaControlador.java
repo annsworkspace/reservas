@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.DeleteMapping;
 
 @RestController
 @RequestMapping("/api/reservas")
@@ -54,6 +55,13 @@ public class ReservaControlador {
     @PatchMapping("/{id}/cancelar")
     public RespostaReserva cancelar(@PathVariable Long id, Authentication autenticacao) {
         return servico.cancelar(id, autenticacao.getName()); // getName() é o e-mail de quem está logado
+    }
+
+    // Exclusão definitiva: só administrador (cancelar continua existindo para os outros casos)
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> excluir(@PathVariable Long id, Authentication autenticacao) {
+        servico.excluir(id, autenticacao.getName());
+        return ResponseEntity.noContent().build();   // 204: excluiu, não tem corpo para devolver
     }
 
     @GetMapping

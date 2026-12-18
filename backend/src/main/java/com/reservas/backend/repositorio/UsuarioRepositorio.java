@@ -18,4 +18,7 @@ public interface UsuarioRepositorio extends JpaRepository<Usuario, Long> {
 
     @Query("select case when count(u) > 0 then true else false end from Usuario u where u.email = :email")
     boolean existeComEmail(@Param("email") String email);
+
+    @Query("select case when count(u) > 0 then true else false end from Usuario u where u.email = :email and u.id <> :id")
+    boolean existeComEmailEmOutroUsuario(@Param("email") String email, @Param("id") Long id);
 }

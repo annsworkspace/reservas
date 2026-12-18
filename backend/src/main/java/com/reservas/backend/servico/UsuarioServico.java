@@ -10,6 +10,8 @@ import java.util.List;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.reservas.backend.dto.RequisicaoUsuario;
+import com.reservas.backend.excecao.ExcecaoRegraNegocio;
 
 @Service
 @Transactional(readOnly = true)
@@ -20,6 +22,42 @@ public class UsuarioServico {
     public UsuarioServico(UsuarioRepositorio repositorio, PasswordEncoder codificadorSenha) {
         this.repositorio = repositorio;
         this.codificadorSenha = codificadorSenha;
+    }
+
+        public RespostaUsuario buscarPorId(Long id) {
+        return paraResposta(buscarUsuario(id));
+    }
+
+    // Administrador edita nome, e-mail, departamento e perfil de um usuário
+    @Transactional
+    public RespostaUsuario atualizar(Long id, RequisicaoUsuario requisicao, String emailDeQuemEdita) {
+        Usuario usuario = buscarUsuario(id);
+
+        // A sessão de login guarda o e-mail: mudar o próprio e-mail derrubaria o administrador,
+        // e tirar o próprio perfil de administrador poderia deixar o sistema sem nenhum
+        if (usuario.getEmail().equals(emailDeQuemEdita)) {
+            if (!usuario.getEmail().equals(requisicao.email())) {
+                throw new ExcecaoRegraNegocio("Você não pode mudar o seu próprio e-mail");
+            }
+            if (!requisicao.administrador()) {
+                throw new ExcecaoRegraNegocio("Você não pode tirar o seu próprio perfil de administrador");
+            }
+        }
+
+        if (repositorio.existeComEmailEmOutroUsuario(requisicao.email(), id)) {
+            throw new ExcecaoConflito("Já existe uma conta com o e-mail " + requisicao.email());
+        }
+
+        usuario.setNome(requisicao.nome());
+        usuario.setEmail(requisicao.email());
+        usuario.setDepartamento(requisicao.departamento());
+        usuario.setAdministrador(requisicao.administrador());
+        return paraResposta(usuario);   // a transação grava a alteração, sem save()
+    }
+
+    private Usuario buscarUsuario(Long id) {
+        return repositorio.findById(id)
+            .orElseThrow(() -> new ExcecaoNaoEncontrado("Usuário " + id + " não encontrado"));
     }
 
     public List<RespostaUsuario> listar() {

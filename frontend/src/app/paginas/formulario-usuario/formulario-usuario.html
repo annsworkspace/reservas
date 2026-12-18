@@ -1,0 +1,56 @@
+<section class="cartao">
+  <h1>Editar usuário</h1>
+
+  @if (erro(); as mensagem) {
+    <p class="erro">{{ mensagem }}</p>
+  }
+
+  @if (ehVoceMesmo()) {
+    <p class="aviso">Esta é a sua conta: você não pode mudar o seu e-mail nem o seu perfil.</p>
+  }
+
+  @if (carregando()) {
+    <p>Carregando...</p>
+  } @else {
+    <form [formGroup]="formulario" (ngSubmit)="salvar()" class="formulario">
+      <label>
+        Nome
+        <input type="text" formControlName="nome" maxlength="100" />
+        @if (mostrarErro('nome', 'required')) {
+          <span class="erro-campo">Informe o nome.</span>
+        }
+      </label>
+
+      <label>
+        E-mail
+        <input type="email" formControlName="email" maxlength="120" />
+        @if (mostrarErro('email', 'required')) {
+          <span class="erro-campo">Informe o e-mail.</span>
+        }
+        @if (mostrarErro('email', 'email')) {
+          <span class="erro-campo">E-mail inválido.</span>
+        }
+      </label>
+
+      <label>
+        Departamento
+        <input type="text" formControlName="departamento" maxlength="80" />
+        @if (mostrarErro('departamento', 'required')) {
+          <span class="erro-campo">Informe o departamento.</span>
+        }
+      </label>
+
+      <label class="opcao">
+        <input type="checkbox" formControlName="administrador" />
+        Administrador
+      </label>
+
+      <div class="acoes">
+        <a routerLink="/usuarios" class="botao secundario">Voltar</a>
+        <button type="submit" [disabled]="salvando()">
+          {{ salvando() ? 'Salvando...' : 'Salvar' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

@@ -47,4 +47,8 @@ public class Usuario {
     public String getDepartamento() { return departamento; }
     public String getSenhaHash() { return senhaHash; }
     public boolean isAdministrador() { return administrador; }
+    public void setNome(String nome) { this.nome = nome; }
+    public void setEmail(String email) { this.email = email; }
+    public void setDepartamento(String departamento) { this.departamento = departamento; }
+    public void setAdministrador(boolean administrador) { this.administrador = administrador; }
 }

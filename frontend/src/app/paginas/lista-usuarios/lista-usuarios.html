@@ -14,6 +14,7 @@
         <th>E-mail</th>
         <th>Departamento</th>
         <th>Perfil</th>
+        <th></th>
       </tr>
     </thead>
     <tbody>
@@ -23,9 +24,12 @@
           <td>{{ u.email }}</td>
           <td>{{ u.departamento }}</td>
           <td>{{ u.administrador ? 'Administrador' : 'Usuário' }}</td>
+          <td class="acoes">
+            <a [routerLink]="['/usuarios', u.id, 'editar']" class="botao secundario">Editar</a>
+          </td>
         </tr>
       } @empty {
-        <tr><td colspan="4">Nenhum usuário cadastrado.</td></tr>
+        <tr><td colspan="5">Nenhum usuário cadastrado.</td></tr>
       }
     </tbody>
   </table>

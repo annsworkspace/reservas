@@ -119,6 +119,18 @@
             <!-- Só quem fez a reserva ou um administrador vê o botão Cancelar -->
             @if (reserva.status === 'CONFIRMADA' && (reserva.usuarioId === usuario()?.id || usuario()?.administrador)) {
               <button class="perigo" (click)="cancelar(reserva)">Cancelar</button>
+
+                        <td class="acoes">
+            <!-- Só quem fez a reserva ou um administrador vê o botão Cancelar -->
+            @if (reserva.status === 'CONFIRMADA' && (reserva.usuarioId === usuario()?.id || usuario()?.administrador)) {
+              <button class="perigo" (click)="cancelar(reserva)">Cancelar</button>
+            }
+            <!-- Só administrador vê Excluir, em qualquer reserva (confirmada ou cancelada) -->
+            @if (usuario()?.administrador) {
+              <button class="perigo" (click)="excluir(reserva)">Excluir</button>
+            }
+          </td>
+
             }
           </td>
         </tr>
