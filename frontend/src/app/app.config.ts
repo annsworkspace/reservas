@@ -7,8 +7,8 @@ import {
 } from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { routes } from './app.routes';
-import { AutenticacaoServico } from './servicos/autenticacao-servico';
-import { interceptorCredenciais } from './servicos/interceptor-credenciais';
+import { AutenticacaoServico } from './services/autenticacao-servico';
+import { interceptorCredenciais } from './services/interceptor-credenciais';
 
 export const appConfig: ApplicationConfig = {
   providers: [

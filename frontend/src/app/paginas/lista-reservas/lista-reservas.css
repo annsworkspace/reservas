@@ -1,15 +1,110 @@
+/* Mesmo estilo de Meu painel, Recursos e Relatório (imagem de fundo
+   fosca, conteúdo levemente transparente), com o cabeçalho padrão do pato. */
+
+/* A imagem da sala cobre a tela inteira, atrás de tudo. Começa no topo
+   (por trás do cabeçalho) para aparecer nos cantos arredondados dele. */
+:host::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: #9fbfb2 url('/reservas.jpg') center / cover no-repeat;
+}
+
+/* Camada fosca por cima da imagem: desfoca um pouco e clareia de leve */
+:host::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  backdrop-filter: blur(4px);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* Título legível por cima da imagem */
+h1 {
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.9), 0 0 2px #fff;
+}
+
+/* Tabela levemente transparente para a sala aparecer por trás */
+table {
+  background: rgba(255, 255, 255, 0.82);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+th {
+  background: rgba(238, 242, 247, 0.85);
+}
+
+/* Filtros em "pílulas" fofas, entre o ranking e a tabela */
 .filtros {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 1.5rem;
+  gap: 0.5rem;
   margin-bottom: 1rem;
 }
 
 .filtros label {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.4rem;
+  padding: 0.2rem 0.3rem 0.2rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #1f3a5f;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 2px 6px rgba(31, 58, 95, 0.18);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.filtros label:hover,
+.filtros button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(31, 58, 95, 0.25);
+}
+
+/* Campos dentro da pílula: sem borda, num tom azul clarinho */
+.filtros select,
+.filtros input[type='date'] {
+  border: none;
+  border-radius: 999px;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.85rem;
+  color: #1f3a5f;
+  background: #e8eff7;
+  cursor: pointer;
+}
+
+/* "Só minhas" vira um botão de liga/desliga */
+.filtros .alternar {
+  padding-right: 0.85rem;
+  cursor: pointer;
+}
+
+.filtros .alternar input {
+  accent-color: #f28c28;
+  cursor: pointer;
+}
+
+.filtros .alternar.ligado {
+  color: #fff;
+  background: #1f3a5f;
+}
+
+/* Laranja do bico do pato */
+.filtros .limpar {
+  padding: 0.35rem 0.95rem;
+  border: none;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #fff;
+  background: #f28c28;
+  box-shadow: 0 2px 6px rgba(31, 58, 95, 0.18);
+  transition: transform 0.15s, box-shadow 0.15s;
 }
 
 td small {
@@ -49,9 +144,10 @@ tr.cancelada td {
   gap: 1rem 2rem;
   padding: 1rem 1.25rem;
   margin-bottom: 1.5rem;
-  background: #fff;
-  border: 1px solid #e3e8ef;
-  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(31, 58, 95, 0.15);
 }
 
 .painel-uso h2 {
@@ -86,4 +182,49 @@ tr.cancelada td {
   margin-left: 0.4rem;
   background: #e4ecf7;
   color: #1f3a5f;
+}
+
+/* ---------- Numeração de páginas, embaixo da tabela ----------
+   Pílula branca levemente transparente, centralizada, com botões
+   redondos. A página atual fica azul-marinho. */
+.paginacao {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: fit-content;
+  margin: 1rem auto 0;
+  padding: 0.3rem 0.4rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 2px 6px rgba(31, 58, 95, 0.18);
+}
+
+.paginacao .contagem {
+  padding: 0 0.6rem 0 0.4rem;
+  font-size: 0.85rem;
+  color: #4a5563;
+}
+
+.paginacao button {
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.5rem;
+  font-size: 0.9rem;
+  line-height: 1;
+  box-shadow: none;
+}
+
+.paginacao button.numero {
+  border-color: transparent;
+}
+
+.paginacao button.atual {
+  border-color: #1f3a5f;
+  background: #1f3a5f;
+  color: #fff;
+}
+
+.paginacao .reticencias {
+  padding: 0 0.2rem;
+  color: #6b7685;
 }

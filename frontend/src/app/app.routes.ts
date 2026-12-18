@@ -7,7 +7,8 @@ import { ListaReservas } from './paginas/lista-reservas/lista-reservas';
 import { NovaReserva } from './paginas/nova-reserva/nova-reserva';
 import { Painel } from './paginas/painel/painel';
 import { RelatorioMensal } from './paginas/relatorio-mensal/relatorio-mensal';
-import { exigeLogin, soDeslogado } from './servicos/guardas';
+import { exigeAdmin, exigeLogin, soDeslogado } from './services/guardas';
+import { ListaUsuarios } from './paginas/lista-usuarios/lista-usuarios';
 
 export const routes: Routes = [
   { path: 'entrar', component: Entrar, title: 'Entrar', canActivate: [soDeslogado] },
@@ -23,8 +24,15 @@ export const routes: Routes = [
       { path: 'reservas/nova', component: NovaReserva, title: 'Nova reserva' },
       { path: 'recursos', component: ListaRecursos, title: 'Recursos' },
       { path: 'recursos/novo', component: FormularioRecurso, title: 'Novo recurso' },
-      { path: 'recursos/:id/editar', component: FormularioRecurso, title: 'Editar recurso' },
+      {
+        // Editar recurso: só administrador
+        path: 'recursos/:id/editar',
+        component: FormularioRecurso,
+        title: 'Editar recurso',
+        canActivate: [exigeAdmin],
+      },
       { path: 'relatorio', component: RelatorioMensal, title: 'Relatório mensal' },
+      { path: 'usuarios', component: ListaUsuarios, title: 'Usuários', canActivate: [exigeAdmin] },
     ],
   },
   { path: '**', redirectTo: 'reservas' },

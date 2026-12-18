@@ -1,9 +1,10 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { Reserva } from '../../modelos/modelos';
-import { AutenticacaoServico } from '../../servicos/autenticacao-servico';
-import { mensagemDeErro } from '../../servicos/erros';
-import { FiltroReservas, ReservaServico } from '../../servicos/reserva-servico';
+import { AutenticacaoServico } from '../../services/autenticacao-servico';
+import { CabecalhoServico } from '../../services/cabecalho-servico';
+import { mensagemDeErro } from '../../services/erros';
+import { FiltroReservas, ReservaServico } from '../../services/reserva-servico';
 
 type Aba = 'historico' | 'calendario';
 
@@ -47,6 +48,13 @@ export class Painel {
   protected readonly mensagemDeErro = mensagemDeErro;
 
   protected readonly aba = signal<Aba>('historico');
+
+  constructor() {
+    // Nesta página o cabeçalho usa o banner laranja; ao sair, volta ao padrão
+    const cabecalho = inject(CabecalhoServico);
+    cabecalho.tema.set('laranja');
+    inject(DestroyRef).onDestroy(() => cabecalho.tema.set('padrao'));
+  }
 
   // ---------- Aba "Minhas reservas passadas" ----------
 

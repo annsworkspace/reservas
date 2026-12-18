@@ -8,7 +8,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @OpenAPIDefinition(info = @Info(
     title = "API de Reservas",
     version = "v1",
-    description = "Reserva de salas, equipamentos e veículos"))
+    description = "Reserva de salas, equipamentos"))
 @SpringBootApplication
 public class AplicacaoReservas {
 

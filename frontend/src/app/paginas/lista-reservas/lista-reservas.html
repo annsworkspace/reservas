@@ -64,12 +64,12 @@
     </select>
   </label>
 
-  <label>
-    <input type="checkbox" [checked]="soMinhas()" (change)="soMinhas.set(caixaMinhas.checked)" #caixaMinhas />
+  <label class="alternar" [class.ligado]="soMinhas()">
+    <input type="checkbox" [checked]="soMinhas()" (change)="mudarSoMinhas(caixaMinhas.checked)" #caixaMinhas />
     Só minhas
   </label>
 
-  <button class="secundario" (click)="limparFiltros()">Limpar filtros</button>
+  <button class="limpar" (click)="limparFiltros()">Limpar filtros</button>
 </div>
 
 @if (erroAcao(); as erro) {
@@ -94,7 +94,7 @@
       </tr>
     </thead>
     <tbody>
-      @for (reserva of reservasVisiveis(); track reserva.id) {
+      @for (reserva of reservasDaPagina(); track reserva.id) {
         <tr [class.cancelada]="reserva.status === 'CANCELADA'">
           <td>
             {{ reserva.recursoNome }}
@@ -129,4 +129,32 @@
       }
     </tbody>
   </table>
+
+  <!-- Numeração de páginas: só aparece quando há mais de uma página -->
+  @if (totalPaginas() > 1) {
+    <nav class="paginacao" aria-label="Páginas de reservas">
+      <span class="contagem">
+        {{ primeiroDaPagina() }}–{{ ultimoDaPagina() }} de {{ reservasVisiveis().length }}
+      </span>
+
+      <button class="secundario seta" (click)="irParaPagina(paginaAtual() - 1)" [disabled]="paginaAtual() === 1" aria-label="Página anterior">‹</button>
+
+      @for (numero of numerosDePagina(); track $index) {
+        @if (numero === null) {
+          <span class="reticencias">…</span>
+        } @else {
+          <button
+            class="secundario numero"
+            [class.atual]="numero === paginaAtual()"
+            [attr.aria-current]="numero === paginaAtual() ? 'page' : null"
+            (click)="irParaPagina(numero)"
+          >
+            {{ numero }}
+          </button>
+        }
+      }
+
+      <button class="secundario seta" (click)="irParaPagina(paginaAtual() + 1)" [disabled]="paginaAtual() === totalPaginas()" aria-label="Próxima página">›</button>
+    </nav>
+  }
 }

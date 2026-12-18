@@ -1,3 +1,6 @@
+<!-- A imagem é o fundo da página inteira; o formulário flutua por cima -->
+<div class="tela">
+<section class="cartao">
 <h1>{{ editando ? 'Editar recurso' : 'Novo recurso' }}</h1>
 
 @if (erro(); as mensagem) {
@@ -11,7 +14,7 @@
 @if (carregando()) {
   <p>Carregando...</p>
 } @else {
-  <form [formGroup]="formulario" (ngSubmit)="salvar()" class="cartao">
+  <form [formGroup]="formulario" (ngSubmit)="salvar()" class="formulario">
     <label>
       Nome
       <input type="text" formControlName="nome" maxlength="100" />
@@ -51,3 +54,5 @@
     </div>
   </form>
 }
+</section>
+</div>

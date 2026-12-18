@@ -1,17 +1,25 @@
-<header class="cabecalho">
-  <span class="marca">Reservas</span>
-  @if (usuario(); as eu) {
-    <nav>
-      <a routerLink="/painel" routerLinkActive="ativo">Meu painel</a>
-      <a routerLink="/reservas" routerLinkActive="ativo">Reservas</a>
-      <a routerLink="/recursos" routerLinkActive="ativo">Recursos</a>
-      <a routerLink="/relatorio" routerLinkActive="ativo">Relatório</a>
-    </nav>
-    <div class="conta">
-      <span>{{ eu.nome }} <small>{{ eu.departamento }}</small></span>
-      <button class="secundario" (click)="sair()">Sair</button>
-    </div>
-  }
+<header class="cabecalho" [class.tema-laranja]="temaCabecalho() === 'laranja'">
+  <div class="linha-topo">
+    <span class="marca">Reservas</span>
+    @if (usuario(); as eu) {
+      <nav>
+        <a routerLink="/painel" routerLinkActive="ativo">Meu painel</a>
+        <a routerLink="/reservas" routerLinkActive="ativo">Reservas</a>
+        <a routerLink="/recursos" routerLinkActive="ativo">Recursos</a>
+        <a routerLink="/relatorio" routerLinkActive="ativo">Relatório</a>
+
+        @if (eu.administrador) {
+          <a routerLink="/usuarios" routerLinkActive="ativo">Usuários</a>
+        }
+
+
+      </nav>
+      <div class="conta">
+        <span>{{ eu.nome }} <small>{{ eu.departamento }}</small></span>
+        <button class="secundario" (click)="sair()">Sair</button>
+      </div>
+    }
+  </div>
 </header>
 
 <main class="conteudo">
