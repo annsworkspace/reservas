@@ -112,6 +112,16 @@ public class ReservaServico {
         return paraResposta(reserva);
     }
 
+    // Exclui a reserva de vez (some do histórico e do relatório): só administrador
+    public void excluir(Long id, String emailDeQuemExclui) {
+        Usuario quemExclui = usuarioRepositorio.buscarPorEmail(emailDeQuemExclui)
+            .orElseThrow(() -> new ExcecaoNaoEncontrado("Usuário não encontrado"));
+        if (!quemExclui.isAdministrador()) {
+            throw new ExcecaoProibido("Só um administrador pode excluir uma reserva");
+        }
+        reservaRepositorio.delete(buscarReserva(id));
+    }
+
     private Reserva buscarReserva(Long id) {
         return reservaRepositorio.findById(id)
             .orElseThrow(() -> new ExcecaoNaoEncontrado("Reserva " + id + " não encontrada"));

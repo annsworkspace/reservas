@@ -9,6 +9,7 @@ import { Painel } from './paginas/painel/painel';
 import { RelatorioMensal } from './paginas/relatorio-mensal/relatorio-mensal';
 import { exigeAdmin, exigeLogin, soDeslogado } from './services/guardas';
 import { ListaUsuarios } from './paginas/lista-usuarios/lista-usuarios';
+import { FormularioUsuario } from './paginas/formulario-usuario/formulario-usuario';
 
 export const routes: Routes = [
   { path: 'entrar', component: Entrar, title: 'Entrar', canActivate: [soDeslogado] },
@@ -33,6 +34,7 @@ export const routes: Routes = [
       },
       { path: 'relatorio', component: RelatorioMensal, title: 'Relatório mensal' },
       { path: 'usuarios', component: ListaUsuarios, title: 'Usuários', canActivate: [exigeAdmin] },
+            { path: 'usuarios/:id/editar', component: FormularioUsuario, title: 'Editar usuário', canActivate: [exigeAdmin] },
     ],
   },
   { path: '**', redirectTo: 'reservas' },

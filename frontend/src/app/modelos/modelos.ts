@@ -61,3 +61,10 @@ export interface UsoRecurso {
   tipo: TipoRecurso;
   totalReservas: number;
 }
+
+export interface RequisicaoUsuario {
+  nome: string;
+  email: string;
+  departamento: string;
+  administrador: boolean;
+}

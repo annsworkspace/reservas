@@ -51,4 +51,9 @@ export class ReservaServico {
   cancelar(id: number): Observable<Reserva> {
     return this.http.patch<Reserva>(`${this.url}/${id}/cancelar`, null);
   }
+
+    // Exclusão definitiva: só administrador (o backend responde 403 para os outros)
+  excluir(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/${id}`);
+  }
 }

@@ -156,4 +156,22 @@ export class ListaReservas {
       error: (erro) => this.erroAcao.set(mensagemDeErro(erro)),
     });
   }
+    protected excluir(reserva: Reserva): void {
+    if (
+      !confirm(
+        `Excluir de vez a reserva de "${reserva.recursoNome}" para ${reserva.usuarioNome}?\n` +
+          'Ela some do histórico e do relatório, e não dá para desfazer.',
+      )
+    ) {
+      return;
+    }
+    this.erroAcao.set(null);
+    this.servico.excluir(reserva.id).subscribe({
+      next: () => {
+        this.reservas.reload();
+        this.maisUsados.reload();
+      },
+      error: (erro) => this.erroAcao.set(mensagemDeErro(erro)),
+    });
+  }
 }
